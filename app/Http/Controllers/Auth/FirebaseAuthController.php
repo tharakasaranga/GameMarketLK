@@ -16,10 +16,15 @@ class FirebaseAuthController extends Controller
             'email' => 'required|string|max:255',
         ]);
 
+        $nameParts = preg_split('/\s+/', trim($request->name), 2);
+        $firstName = $nameParts[0];
+        $lastName = $nameParts[1] ?? $firstName;
+
         $user = User::firstOrCreate(
             ['email' => $request->email],
             [
-                'name' => $request->name,
+                'first_name' => $firstName,
+                'last_name' => $lastName,
                 'password' => null,
                 'role' => UserRoleEnum::USER->value,
                 'credits' => 0,
