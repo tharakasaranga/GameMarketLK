@@ -1,0 +1,181 @@
+<div class="container py-4">
+    {{-- Header --}}
+    <div class="d-flex flex-column flex-sm-row justify-content-between align-items-sm-center gap-2 mb-4">
+        <div>
+            <h3 class="fw-bold mb-0"><i class="bi bi-wallet2 text-primary me-2"></i>Wallet & Credit Top-Up</h3>
+            <small class="text-body-secondary">Manual Bank Transfer / LankaQR — 0% gateway fees, approved within 5–15
+                mins.</small>
+        </div>
+        <div class="card border-0 shadow-sm px-4 py-2 text-center bg-warning-subtle">
+            <small class="text-body-secondary d-block">Current Balance</small>
+            <span class="fs-4 fw-bold text-dark">
+                <i class="bi bi-coin text-warning me-1"></i>{{ auth()->user()->credits }} Credits
+            </span>
+        </div>
+    </div>
+
+    @if (session('success'))
+        <div class="alert alert-success alert-dismissible fade show">
+            {{ session('success') }}
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+    @endif
+
+    <div class="row g-4">
+        {{-- Left Column: Select Package + Bank Details --}}
+        <div class="col-lg-7">
+            {{-- 1. Select Credit Package --}}
+            <div class="card border-0 shadow-sm mb-4">
+                <div class="card-header bg-body-tertiary fw-bold">
+                    1. Select a Credit Pack
+                </div>
+                <div class="card-body">
+                    <div class="row g-3">
+                        @foreach ($packages as $key => $pack)
+                            <div class="col-sm-6">
+                                <div wire:click="selectPack('{{ $key }}')"
+                                    class="card h-100 cursor-pointer border-2 {{ $selectedPack === $key ? 'border-primary bg-primary-subtle' : 'border-secondary-subtle' }}"
+                                    style="cursor: pointer;">
+                                    <div class="card-body text-center">
+                                        <h6 class="fw-bold mb-1">{{ $pack['name'] }}</h6>
+                                        <div class="fs-3 fw-bold text-primary">Rs. {{ $pack['price'] }}</div>
+                                        <div class="badge bg-success mb-2">{{ $pack['credits'] }} Post Credits</div>
+                                        <div class="small text-body-secondary">{{ $pack['per_post'] }}</div>
+                                    </div>
+                                </div>
+                            </div>
+                        @endforeach
+                    </div>
+                </div>
+            </div>
+
+            {{-- 2. Bank Transfer Details --}}
+            <div class="card border-0 shadow-sm mb-4">
+                <div class="card-header bg-body-tertiary fw-bold">
+                    2. Transfer Rs. {{ $activePack['price'] }} to This Account
+                </div>
+                <div class="card-body">
+                    <ul class="list-group list-group-flush mb-3">
+                        <li class="list-group-item d-flex justify-content-between align-items-center px-0">
+                            <span class="text-body-secondary">Bank</span>
+                            <span class="fw-semibold">Peoples Bank</span>
+                        </li>
+                        <li class="list-group-item d-flex justify-content-between align-items-center px-0">
+                            <span class="text-body-secondary">Branch</span>
+                            <span class="fw-semibold">Veyangoda Branch</span>
+                        </li>
+                        <li class="list-group-item d-flex justify-content-between align-items-center px-0">
+                            <span class="text-body-secondary">Account Name</span>
+                            <span class="fw-semibold">K.A.Tharaka Saranga</span>
+                        </li>
+                        <li class="list-group-item d-flex justify-content-between align-items-center px-0">
+                            <span class="text-body-secondary">Account Number</span>
+                            <div class="d-flex align-items-center gap-2">
+                                <span class="fw-bold fs-5 text-primary" id="bank-acc-no">079200277681766</span>
+                                <button type="button" class="btn btn-outline-primary btn-sm"
+                                    onclick="copyBankAccount()">
+                                    <i class="bi bi-clipboard me-1"></i>Copy
+                                </button>
+                            </div>
+                        </li>
+                    </ul>
+
+                    <div class="alert alert-info small mb-0">
+                        <i class="bi bi-info-circle me-1"></i>
+                        Transfer කරද්දී Reference/Remark එකට ඔයාගේ <strong>Email</strong> එක හෝ <strong>WhatsApp
+                            Number</strong> එක දාන්න.
+                    </div>
+                </div>
+            </div>
+
+            {{-- 3. Send Receipt on WhatsApp --}}
+            <div class="card border-0 shadow-sm">
+                <div class="card-header bg-body-tertiary fw-bold">
+                    3. Send Receipt for Approval
+                </div>
+                <div class="card-body text-center">
+                    <p class="small text-body-secondary mb-3">
+                        ගෙවීම කළ පසු Slip / Screenshot එක පහත බට්න් එක ක්ලික් කර WhatsApp හරහා එවන්න.
+                        <strong>(Operating hours: 8:00 AM – 10:00 PM)</strong>
+                    </p>
+                    <div class="d-flex flex-column flex-sm-row justify-content-center gap-2">
+                        <button wire:click="createPendingRequest" class="btn btn-outline-secondary">
+                            <i class="bi bi-journal-plus me-1"></i>Log Request
+                        </button>
+                        <a href="{{ $this->whatsappReceiptUrl }}" target="_blank" class="btn btn-success fw-semibold">
+                            <i class="bi bi-whatsapp me-1"></i>Send Receipt on WhatsApp
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        {{-- Right Column: LankaQR --}}
+        <div class="col-lg-5">
+            <div class="card border-0 shadow-sm text-center mb-4">
+                <div class="card-header bg-body-tertiary fw-bold">
+                    <i class="bi bi-qr-code-scan me-1"></i>Scan & Pay via LankaQR
+                </div>
+                <div class="card-body p-4">
+                    <img src="{{ asset('images/lankaqr.png') }}"
+                        onerror="this.src='https://placehold.co/280x280?text=Add+Your+LankaQR+Here'" alt="LankaQR"
+                        class="img-fluid rounded border mb-3" style="max-width: 260px;">
+                    <p class="small text-body-secondary mb-0">
+                        Use any Sri Lankan banking app (BOC, Sampath, Commercial, HNB, FriMi, Genie, etc.) to scan and
+                        pay <strong>Rs. {{ $activePack['price'] }}</strong>.
+                    </p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    {{-- Recent Transactions Table --}}
+    <div class="card border-0 shadow-sm mt-4">
+        <div class="card-header bg-body-tertiary fw-bold">
+            Recent Top-Up History
+        </div>
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+                <thead class="table-light">
+                    <tr>
+                        <th>Date</th>
+                        <th>Amount</th>
+                        <th>Credits</th>
+                        <th>Note</th>
+                        <th>Status</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @forelse ($transactions as $tx)
+                        <tr>
+                            <td class="small">{{ $tx->created_at->format('Y-m-d h:i A') }}</td>
+                            <td class="fw-bold">Rs. {{ number_format($tx->amount_lkr) }}</td>
+                            <td>+{{ $tx->credits_added }}</td>
+                            <td class="small text-body-secondary">{{ $tx->reference_note ?? '-' }}</td>
+                            <td>
+                                <span class="badge bg-{{ $tx->status->color() }}">
+                                    {{ $tx->status->toString() }}
+                                </span>
+                            </td>
+                        </tr>
+                    @empty
+                        <tr>
+                            <td colspan="5" class="text-center py-4 text-body-secondary small">
+                                No top-up transactions yet.
+                            </td>
+                        </tr>
+                    @endforelse
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <script>
+        function copyBankAccount() {
+            const accNo = document.getElementById('bank-acc-no').innerText.trim();
+            navigator.clipboard.writeText(accNo).then(() => {
+                alert('Account number copied: ' + accNo);
+            });
+        }
+    </script>
+</div>

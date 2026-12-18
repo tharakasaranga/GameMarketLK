@@ -1,0 +1,146 @@
+<div>
+    {{-- Hero Section --}}
+    <section class="hero-gradient text-white py-5">
+        <div class="container text-center">
+            <h1 class="display-6 fw-bold mb-3">{{ __('messages.hero_title') }}</h1>
+            <p class="lead opacity-75 mx-auto mb-4" style="max-width: 680px;">
+                {{ __('messages.hero_subtitle') }}
+            </p>
+
+            {{-- Search Bar --}}
+            <div class="row justify-content-center">
+                <div class="col-md-8 col-lg-6">
+                    <div class="input-group input-group-lg shadow">
+                        <span class="input-group-text bg-body border-0">
+                            <i class="bi bi-search text-primary"></i>
+                        </span>
+                        <input type="text" wire:model.live.debounce.300ms="search" class="form-control border-0"
+                            placeholder="{{ __('messages.search_placeholder') }}">
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <div class="container my-4">
+        {{-- Direct Top-Up Shop Ad Banner Slot --}}
+        <div
+            class="alert alert-info d-flex flex-column flex-md-row align-items-md-center justify-content-between gap-2 shadow-sm border-0 mb-4">
+            <div>
+                <h6 class="fw-bold mb-0"><i class="bi bi-megaphone-fill me-2"></i>{{ __('messages.ad_banner_title') }}
+                </h6>
+                <small>{{ __('messages.ad_banner_sub') }}</small>
+            </div>
+            <a href="https://wa.me/{{ env('ADMIN_WHATSAPP_NUMBER', '94700000000') }}" target="_blank"
+                class="btn btn-info btn-sm fw-semibold">
+                <i class="bi bi-whatsapp me-1"></i>WhatsApp
+            </a>
+        </div>
+
+        {{-- Game Category Pills --}}
+        <div class="d-flex flex-wrap gap-2 mb-3">
+            <button wire:click="selectGame(null)"
+                class="btn btn-sm {{ is_null($game_id) ? 'btn-primary' : 'btn-outline-secondary' }}">
+                {{ __('messages.all_games') }}
+            </button>
+            @foreach ($games as $game)
+                <button wire:click="selectGame({{ $game->id }})"
+                    class="btn btn-sm {{ $game_id === $game->id ? 'btn-primary' : 'btn-outline-secondary' }}">
+                    {{ $game->name }}
+                </button>
+            @endforeach
+        </div>
+
+        {{-- Price Range Filter Bar --}}
+        <div class="card border-0 shadow-sm mb-4">
+            <div class="card-body py-3">
+                <div class="row g-2 align-items-center">
+                    <div class="col-6 col-md-4">
+                        <input type="number" wire:model.live.debounce.400ms="min_price"
+                            class="form-control form-control-sm" placeholder="{{ __('messages.min_price') }}">
+                    </div>
+                    <div class="col-6 col-md-4">
+                        <input type="number" wire:model.live.debounce.400ms="max_price"
+                            class="form-control form-control-sm" placeholder="{{ __('messages.max_price') }}">
+                    </div>
+                    <div class="col-12 col-md-4 text-md-end">
+                        <button wire:click="resetFilters" class="btn btn-outline-danger btn-sm w-100 w-md-auto">
+                            <i class="bi bi-arrow-counterclockwise me-1"></i>{{ __('messages.reset_filters') }}
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        {{-- Safety Notice Banner --}}
+        <div class="alert alert-warning border-0 shadow-sm small d-flex align-items-start gap-2 mb-4">
+            <i class="bi bi-shield-exclamation fs-5"></i>
+            <div>
+                <strong>{{ __('messages.safety_title') }}:</strong> {{ __('messages.safety_text') }}
+            </div>
+        </div>
+
+        {{-- Listings Grid --}}
+        <div class="row g-3">
+            @forelse ($posts as $post)
+                <div class="col-12 col-sm-6 col-lg-3">
+                    <div class="card h-100 border-0 shadow-sm game-card position-relative">
+                        @if ($post->is_featured)
+                            <span class="badge bg-warning text-dark position-absolute top-0 start-0 m-2 shadow-sm">
+                                <i class="bi bi-star-fill me-1"></i>{{ __('messages.featured') }}
+                            </span>
+                        @endif
+
+                        @php
+                            $thumbnail =
+                                $post->images[0] ??
+                                'https://placehold.co/600x400?text=' . urlencode($post->game->name ?? 'Game');
+                        @endphp
+                        <img src="{{ $thumbnail }}" class="card-img-top" style="height: 180px; object-fit: cover;"
+                            alt="{{ $post->title }}">
+
+                        <div class="card-body d-flex flex-column">
+                            <div class="d-flex justify-content-between align-items-center mb-1">
+                                <span class="badge bg-primary-subtle text-primary small">{{ $post->game->name }}</span>
+                                @if ($post->game_attribute_value)
+                                    <span class="small text-body-secondary">{{ $post->game_attribute_value }}</span>
+                                @endif
+                            </div>
+
+                            <h6 class="card-title fw-bold mb-2 text-truncate" title="{{ $post->title }}">
+                                {{ $post->title }}
+                            </h6>
+
+                            <div class="fs-5 fw-bold text-success mb-3">
+                                Rs. {{ number_format($post->price_lkr) }}
+                            </div>
+
+                            <div class="mt-auto d-grid gap-2">
+                                <a href="{{ $post->whatsapp_link }}" target="_blank" class="btn btn-success btn-sm">
+                                    <i class="bi bi-whatsapp me-1"></i>{{ __('messages.chat_whatsapp') }}
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            @empty
+                <div class="col-12">
+                    <div class="card border-0 shadow-sm text-center py-5">
+                        <div class="card-body">
+                            <i class="bi bi-controller fs-1 text-body-secondary mb-3 d-block"></i>
+                            <p class="text-body-secondary mb-3">{{ __('messages.no_posts') }}</p>
+                            <button wire:click="resetFilters" class="btn btn-primary btn-sm">
+                                {{ __('messages.reset_filters') }}
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            @endforelse
+        </div>
+
+        {{-- Pagination --}}
+        <div class="mt-4 d-flex justify-content-center">
+            {{ $posts->links() }}
+        </div>
+    </div>
+</div>

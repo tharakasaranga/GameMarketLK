@@ -50,12 +50,12 @@ class AccountPost extends Model
         return $this->belongsTo(Game::class);
     }
 
-    public function scopeActive(Builder $query): Builder
-    {
-        return $query->where('status', PostStatusEnum::ACTIVE->value)
-                    ->orderByDesc('is_featured')
-                    ->latest();
-    }
+    // public function scopeActive(Builder $query): Builder
+    // {
+    //     return $query->where('status', PostStatusEnum::ACTIVE->value)
+    //                 ->orderByDesc('is_featured')
+    //                 ->latest();
+    // }
 
     public function getWhatsappLinkAttribute(): string
     {
@@ -66,6 +66,4 @@ class AccountPost extends Model
         $message = urlencode("Hi, I'm interested in your account: {$this->title} (Rs. " . number_format($this->price_lkr) . ") on LK Game Market.");
         return "https://wa.me/{$number}?text={$message}";
     }
-
-    
 }
