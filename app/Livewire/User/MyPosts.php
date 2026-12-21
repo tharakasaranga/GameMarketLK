@@ -90,22 +90,18 @@ class MyPosts extends Component
 
         $uploadedUrls = $this->existingImages;
 
-        // Upload new screenshots to Cloudinary
-        // if (!empty($this->newImages)) {
-        //     foreach ($this->newImages as $image) {
-        //         $uploadedFileUrl = Cloudinary::upload($image->getRealPath(), [
-        //             'folder' => 'lk-game-market/posts',
-        //         ])->getSecurePath();
-        //         $uploadedUrls[] = $uploadedFileUrl;
-        //     }
-        // }
-
         if (!empty($this->newImages)) {
             $cloudinary = new Cloudinary(env('CLOUDINARY_URL'));
 
             foreach ($this->newImages as $image) {
                 $result = $cloudinary->uploadApi()->upload($image->getRealPath(), [
                     'folder' => 'lk-game-market/posts',
+                    'transformation' => [
+                        'width' => 1200,
+                        'crop' => 'limit',
+                        'quality' => 'auto:good',
+                        'fetch_format' => 'auto',
+                    ],
                 ]);
                 $uploadedUrls[] = $result['secure_url'];
             }
@@ -208,6 +204,31 @@ class MyPosts extends Component
         ]);
         $this->login_type = 'Google';
         $this->whatsapp_contact = auth()->user()->whatsapp_number ?? '';
+    }
+
+    public function boostPost(int $postId): void
+    {
+        $cost = 2; // 2 Credits for 7 days featured
+
+        if (auth()->user()->credits < $cost) {
+            session()->flash('error', "You need at least {$cost} credits to boost a post for 7 days.");
+            return;
+        }
+
+        DB::transaction(function () use ($postId, $cost) {
+            $post = AccountPost::where('id', $postId)
+                ->where('user_id', auth()->id())
+                ->firstOrFail();
+
+            $post->update([
+                'is_featured' => true,
+                'featured_until' => now()->addDays(7),
+            ]);
+
+            auth()->user()->decrement('credits', $cost);
+        });
+
+        session()->flash('success', 'Post boosted! It will stay featured at the top for 7 days.');
     }
 
     public function render()

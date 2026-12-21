@@ -3,6 +3,8 @@
         <div class="col-md-5">
             <div class="card shadow-sm border-0">
                 <div class="card-body p-4">
+                    <x-application-logo class="d-block mx-auto mb-3"
+                        style="height: 5rem; width: auto; max-width: 100%;" />
                     <h4 class="fw-bold text-center mb-3">Login</h4>
 
                     @if (session('error'))
@@ -42,9 +44,13 @@
                             <label class="form-check-label small" for="remember">Remember me</label>
                         </div>
 
-                        <button type="submit" class="btn btn-primary w-100">
-                            <span wire:loading.remove>Login</span>
-                            <span wire:loading>Logging in...</span>
+                        <button type="submit" class="btn btn-primary w-100" wire:loading.attr="disabled"
+                            wire:target="login">
+                            <span wire:loading.remove wire:target="login">Login</span>
+                            <span wire:loading wire:target="login">
+                                <span class="spinner-border spinner-border-sm me-1" aria-hidden="true"></span>
+                                Logging in...
+                            </span>
                         </button>
                     </form>
 

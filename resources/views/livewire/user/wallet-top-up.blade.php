@@ -73,7 +73,7 @@
                             <div class="d-flex align-items-center gap-2">
                                 <span class="fw-bold fs-5 text-primary" id="bank-acc-no">079200277681766</span>
                                 <button type="button" class="btn btn-outline-primary btn-sm"
-                                    onclick="copyBankAccount()">
+                                    onclick="copyBankAccount(this)">
                                     <i class="bi bi-clipboard me-1"></i>Copy
                                 </button>
                             </div>
@@ -99,7 +99,9 @@
                         <strong>(Operating hours: 8:00 AM – 10:00 PM)</strong>
                     </p>
                     <div class="d-flex flex-column flex-sm-row justify-content-center gap-2">
-                        <button wire:click="createPendingRequest" class="btn btn-outline-secondary">
+                        <button wire:click="createPendingRequest" wire:target="createPendingRequest"
+                            wire:loading.attr="disabled" wire:loading.class="opacity-75 cursor-wait"
+                            class="btn btn-outline-secondary">
                             <i class="bi bi-journal-plus me-1"></i>Log Request
                         </button>
                         <a href="{{ $this->whatsappReceiptUrl }}" target="_blank" class="btn btn-success fw-semibold">
@@ -171,11 +173,22 @@
     </div>
 
     <script>
-        function copyBankAccount() {
+        async function copyBankAccount(button) {
             const accNo = document.getElementById('bank-acc-no').innerText.trim();
-            navigator.clipboard.writeText(accNo).then(() => {
+            const originalHtml = button.innerHTML;
+            button.disabled = true;
+            button.innerHTML =
+                '<span class="spinner-border spinner-border-sm me-1" aria-hidden="true"></span>Copying...';
+
+            try {
+                await navigator.clipboard.writeText(accNo);
                 alert('Account number copied: ' + accNo);
-            });
+            } catch (error) {
+                alert('Unable to copy account number: ' + error.message);
+            } finally {
+                button.disabled = false;
+                button.innerHTML = originalHtml;
+            }
         }
     </script>
 </div>

@@ -6,6 +6,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="csrf-token" content="{{ csrf_token() }}">
     <title>{{ $title ?? __('messages.app_name') }}</title>
+    <link rel="icon" type="image/png" href="{{ asset('images/logo.png') }}">
     <script>
         (function() {
             const savedTheme = localStorage.getItem('theme') || 'dark';
@@ -43,7 +44,7 @@
     <nav class="navbar navbar-expand-lg border-bottom sticky-top bg-body-tertiary shadow-sm">
         <div class="container">
             <a class="navbar-brand fw-bold d-flex align-items-center gap-2" href="{{ route('home') }}">
-                <i class="bi bi-controller text-primary fs-4"></i>
+                <x-application-logo class="d-block" style="height: 2.25rem; width: auto;" />
                 <span>{{ __('messages.app_name') }}</span>
             </a>
 
@@ -90,6 +91,13 @@
                     </li>
 
                     @auth
+                        @if (auth()->user()->isAdmin())
+                            <li class="nav-item">
+                                <a href="{{ route('admin.dashboard') }}" class="btn btn-danger btn-sm">
+                                    <i class="bi bi-shield-lock me-1"></i>Admin
+                                </a>
+                            </li>
+                        @endif
                         <li class="nav-item">
                             <span class="badge bg-warning text-dark py-2 px-3">
                                 <i class="bi bi-coin me-1"></i>{{ __('messages.credits') }}: {{ auth()->user()->credits }}
@@ -99,7 +107,8 @@
                             <span class="nav-link small fw-semibold">{{ auth()->user()->name }}</span>
                         </li>
                         <li class="nav-item">
-                            <form method="POST" action="{{ route('logout') }}">
+                            <form method="POST" action="{{ route('logout') }}"
+                                onsubmit="const button = this.querySelector('button[type=submit]'); button.disabled = true; button.innerHTML = '<span class=&quot;spinner-border spinner-border-sm me-1&quot; aria-hidden=&quot;true&quot;></span>Loading...';">
                                 @csrf
                                 <button type="submit"
                                     class="btn btn-outline-danger btn-sm">{{ __('messages.logout') }}</button>
@@ -143,10 +152,14 @@
                 {{ __('messages.footer_disclaimer') }}
             </p>
             <div class="d-flex flex-wrap justify-content-center gap-3 small mb-2">
-                <a href="#" class="text-decoration-none text-body-secondary">{{ __('messages.terms') }}</a>
-                <a href="#" class="text-decoration-none text-body-secondary">{{ __('messages.privacy') }}</a>
-                <a href="#" class="text-decoration-none text-body-secondary">{{ __('messages.disclaimer') }}</a>
-                <a href="#" class="text-decoration-none text-body-secondary">{{ __('messages.contact') }}</a>
+                <a href="{{ route('pages.terms') }}"
+                    class="text-decoration-none text-body-secondary">{{ __('messages.terms') }}</a>
+                <a href="{{ route('pages.privacy') }}"
+                    class="text-decoration-none text-body-secondary">{{ __('messages.privacy') }}</a>
+                <a href="{{ route('pages.disclaimer') }}"
+                    class="text-decoration-none text-body-secondary">{{ __('messages.disclaimer') }}</a>
+                <a href="{{ route('pages.contact') }}"
+                    class="text-decoration-none text-body-secondary">{{ __('messages.contact') }}</a>
             </div>
             <div class="small text-body-secondary">© {{ date('Y') }} {{ __('messages.app_name') }}</div>
         </div>
@@ -247,6 +260,7 @@
             });
         }
     </script>
+    <script src="https://cdn.jsdelivr.net/npm/browser-image-compression@2.0.2/dist/browser-image-compression.js"></script>
 </body>
 
 </html>

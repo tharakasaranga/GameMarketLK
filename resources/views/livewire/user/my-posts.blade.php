@@ -9,7 +9,8 @@
             <span class="badge bg-warning text-dark py-2 px-3">
                 <i class="bi bi-coin me-1"></i>Credits: {{ auth()->user()->credits }}
             </span>
-            <button wire:click="openCreateForm" class="btn btn-primary btn-sm">
+            <button wire:click="openCreateForm" wire:target="openCreateForm" wire:loading.attr="disabled"
+                wire:loading.class="opacity-75 cursor-wait" class="btn btn-primary btn-sm">
                 <i class="bi bi-plus-lg me-1"></i>Add New Post
             </button>
         </div>
@@ -36,7 +37,8 @@
                 <h6 class="fw-bold mb-0">
                     {{ $editingPostId ? 'Edit Post' : 'Create New Account Post (Uses 1 Credit)' }}
                 </h6>
-                <button wire:click="closeForm" type="button" class="btn-close"></button>
+                <button wire:click="closeForm" wire:target="closeForm" type="button" wire:loading.attr="disabled"
+                    wire:loading.class="opacity-75 cursor-wait" class="btn-close"></button>
             </div>
             <div class="card-body">
                 <form wire:submit="savePost">
@@ -116,10 +118,12 @@
 
                         <div class="col-12">
                             <label class="form-label">Screenshots (Cloudinary Upload)</label>
-                            <input type="file" wire:model="newImages" multiple accept="image/*"
+                            <input type="file" id="screenshot-input" multiple accept="image/*"
                                 class="form-control @error('newImages.*') is-invalid @enderror">
-                            <div wire:loading wire:target="newImages" class="small text-primary mt-1">Uploading
-                                preview...</div>
+                            <div id="compress-status" hidden class="small text-primary mt-1">
+                                <span class="spinner-border spinner-border-sm me-1" aria-hidden="true"></span>
+                                Compressing & uploading images...
+                            </div>
                             @error('newImages.*')
                                 <div class="invalid-feedback">{{ $message }}</div>
                             @enderror
@@ -133,6 +137,8 @@
                                                 style="width: 75px; height: 75px; object-fit: cover;">
                                             <button type="button"
                                                 wire:click="removeExistingImage({{ $index }})"
+                                                wire:target="removeExistingImage" wire:loading.attr="disabled"
+                                                wire:loading.class="opacity-75 cursor-wait"
                                                 class="btn btn-danger btn-sm position-absolute top-0 end-0 p-0 px-1"
                                                 style="font-size: 10px;">×</button>
                                         </div>
@@ -142,9 +148,12 @@
                         </div>
 
                         <div class="col-12 d-flex justify-content-end gap-2 mt-3">
-                            <button type="button" wire:click="closeForm"
+                            <button type="button" wire:click="closeForm" wire:target="closeForm"
+                                wire:loading.attr="disabled" wire:loading.class="opacity-75 cursor-wait"
                                 class="btn btn-outline-secondary">Cancel</button>
-                            <button type="submit" class="btn btn-success">
+                            <button type="submit" id="save-post-button" class="btn btn-success"
+                                wire:loading.attr="disabled" wire:target="savePost"
+                                wire:loading.class="opacity-75 cursor-wait">
                                 <span wire:loading.remove wire:target="savePost">
                                     {{ $editingPostId ? 'Update Post' : 'Publish Post' }}
                                 </span>
@@ -153,6 +162,68 @@
                                 </span>
                             </button>
                         </div>
+
+                        @script
+                            <script>
+                                setTimeout(() => {
+                                    const input = document.getElementById('screenshot-input');
+                                    if (!input || input.dataset.compressionBound === 'true') {
+                                        return;
+                                    }
+
+                                    input.dataset.compressionBound = 'true';
+                                    input.addEventListener('change', async (event) => {
+                                        const files = Array.from(event.target.files);
+                                        if (files.length === 0) {
+                                            return;
+                                        }
+
+                                        const status = document.getElementById('compress-status');
+                                        const submitButton = document.getElementById('save-post-button');
+
+                                        status.hidden = false;
+                                        submitButton.disabled = true;
+
+                                        try {
+                                            const compressedFiles = await Promise.all(files.map(async (file) => {
+                                                const compressed = await imageCompression(file, {
+                                                    maxSizeMB: 0.15,
+                                                    maxWidthOrHeight: 1200,
+                                                    useWebWorker: true,
+                                                    fileType: 'image/webp',
+                                                });
+
+                                                return new File(
+                                                    [compressed],
+                                                    file.name.replace(/\.[^.]+$/, '') + '.webp', {
+                                                        type: 'image/webp',
+                                                        lastModified: Date.now()
+                                                    },
+                                                );
+                                            }));
+
+                                            @this.uploadMultiple(
+                                                'newImages',
+                                                compressedFiles,
+                                                () => {
+                                                    status.hidden = true;
+                                                    submitButton.disabled = false;
+                                                },
+                                                (error) => {
+                                                    status.hidden = true;
+                                                    submitButton.disabled = false;
+                                                    alert('Image upload failed: ' + error);
+                                                },
+                                            );
+                                        } catch (error) {
+                                            status.hidden = true;
+                                            submitButton.disabled = false;
+                                            alert('Image compression failed: ' + error.message);
+                                        }
+                                    });
+                                }, 0);
+                            </script>
+                        @endscript
                     </div>
                 </form>
             </div>
@@ -194,17 +265,20 @@
                             </td>
                             <td class="text-end">
                                 <div class="btn-group btn-group-sm">
-                                    <button wire:click="editPost({{ $post->id }})"
+                                    <button wire:click="editPost({{ $post->id }})" wire:target="editPost"
+                                        wire:loading.attr="disabled" wire:loading.class="opacity-75 cursor-wait"
                                         class="btn btn-outline-primary" title="Edit">
                                         <i class="bi bi-pencil"></i>
                                     </button>
                                     @if ($post->status->value === \App\Enums\PostStatusEnum::ACTIVE->value)
-                                        <button wire:click="markAsSold({{ $post->id }})"
+                                        <button wire:click="markAsSold({{ $post->id }})" wire:target="markAsSold"
+                                            wire:loading.attr="disabled" wire:loading.class="opacity-75 cursor-wait"
                                             class="btn btn-outline-info" title="Mark as Sold">
                                             <i class="bi bi-check2-circle"></i>
                                         </button>
                                     @endif
-                                    <button wire:click="deletePost({{ $post->id }})"
+                                    <button wire:click="deletePost({{ $post->id }})" wire:target="deletePost"
+                                        wire:loading.attr="disabled" wire:loading.class="opacity-75 cursor-wait"
                                         wire:confirm="Are you sure you want to delete this post?"
                                         class="btn btn-outline-danger" title="Delete">
                                         <i class="bi bi-trash"></i>

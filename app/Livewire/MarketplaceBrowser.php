@@ -2,6 +2,7 @@
 
 namespace App\Livewire;
 
+use App\Enums\PostStatusEnum;
 use App\Models\AccountPost;
 use App\Models\Game;
 use Livewire\Attributes\Layout;
@@ -20,10 +21,22 @@ class MarketplaceBrowser extends Component
     public ?string $min_price = '';
     public ?string $max_price = '';
 
-    public function updatingSearch(): void { $this->resetPage(); }
-    public function updatingGameId(): void { $this->resetPage(); }
-    public function updatingMinPrice(): void { $this->resetPage(); }
-    public function updatingMaxPrice(): void { $this->resetPage(); }
+    public function updatingSearch(): void
+    {
+        $this->resetPage();
+    }
+    public function updatingGameId(): void
+    {
+        $this->resetPage();
+    }
+    public function updatingMinPrice(): void
+    {
+        $this->resetPage();
+    }
+    public function updatingMaxPrice(): void
+    {
+        $this->resetPage();
+    }
 
     public function selectGame(?int $id): void
     {
@@ -41,8 +54,8 @@ class MarketplaceBrowser extends Component
     {
         $games = Game::where('is_active', true)->get();
 
-        $posts = AccountPost::with(['game', 'user'])
-            ->when($this->game_id, fn ($q) => $q->where('game_id', $this->game_id))
+        $posts = AccountPost::with(['game', 'user'])->where('status', PostStatusEnum::ACTIVE)
+            ->when($this->game_id, fn($q) => $q->where('game_id', $this->game_id))
             ->when($this->search, function ($q) {
                 $q->where(function ($sub) {
                     $sub->where('title', 'like', '%' . $this->search . '%')
@@ -50,8 +63,8 @@ class MarketplaceBrowser extends Component
                         ->orWhere('game_attribute_value', 'like', '%' . $this->search . '%');
                 });
             })
-            ->when(is_numeric($this->min_price), fn ($q) => $q->where('price_lkr', '>=', (float) $this->min_price))
-            ->when(is_numeric($this->max_price), fn ($q) => $q->where('price_lkr', '<=', (float) $this->max_price))
+            ->when(is_numeric($this->min_price), fn($q) => $q->where('price_lkr', '>=', (float) $this->min_price))
+            ->when(is_numeric($this->max_price), fn($q) => $q->where('price_lkr', '<=', (float) $this->max_price))
             ->paginate(12);
 
         return view('livewire.marketplace-browser', [

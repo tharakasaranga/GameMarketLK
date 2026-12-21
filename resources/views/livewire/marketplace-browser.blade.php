@@ -2,6 +2,8 @@
     {{-- Hero Section --}}
     <section class="hero-gradient text-white py-5">
         <div class="container text-center">
+            <img src="{{ asset('images/logo.png') }}" alt="{{ __('messages.app_name') }}" class="d-block mx-auto mb-3"
+                style="height: 8rem; width: auto; max-width: 100%;">
             <h1 class="display-6 fw-bold mb-3">{{ __('messages.hero_title') }}</h1>
             <p class="lead opacity-75 mx-auto mb-4" style="max-width: 680px;">
                 {{ __('messages.hero_subtitle') }}
@@ -39,12 +41,14 @@
 
         {{-- Game Category Pills --}}
         <div class="d-flex flex-wrap gap-2 mb-3">
-            <button wire:click="selectGame(null)"
+            <button wire:click="selectGame(null)" wire:target="selectGame" wire:loading.attr="disabled"
+                wire:loading.class="opacity-75 cursor-wait"
                 class="btn btn-sm {{ is_null($game_id) ? 'btn-primary' : 'btn-outline-secondary' }}">
                 {{ __('messages.all_games') }}
             </button>
             @foreach ($games as $game)
-                <button wire:click="selectGame({{ $game->id }})"
+                <button wire:click="selectGame({{ $game->id }})" wire:target="selectGame"
+                    wire:loading.attr="disabled" wire:loading.class="opacity-75 cursor-wait"
                     class="btn btn-sm {{ $game_id === $game->id ? 'btn-primary' : 'btn-outline-secondary' }}">
                     {{ $game->name }}
                 </button>
@@ -64,7 +68,9 @@
                             class="form-control form-control-sm" placeholder="{{ __('messages.max_price') }}">
                     </div>
                     <div class="col-12 col-md-4 text-md-end">
-                        <button wire:click="resetFilters" class="btn btn-outline-danger btn-sm w-100 w-md-auto">
+                        <button wire:click="resetFilters" wire:target="resetFilters" wire:loading.attr="disabled"
+                            wire:loading.class="opacity-75 cursor-wait"
+                            class="btn btn-outline-danger btn-sm w-100 w-md-auto">
                             <i class="bi bi-arrow-counterclockwise me-1"></i>{{ __('messages.reset_filters') }}
                         </button>
                     </div>
@@ -116,6 +122,9 @@
                             </div>
 
                             <div class="mt-auto d-grid gap-2">
+                                <a href="{{ route('posts.show', $post) }}" class="btn btn-outline-primary btn-sm">
+                                    <i class="bi bi-eye me-1"></i>{{ __('messages.view_details') }}
+                                </a>
                                 <a href="{{ $post->whatsapp_link }}" target="_blank" class="btn btn-success btn-sm">
                                     <i class="bi bi-whatsapp me-1"></i>{{ __('messages.chat_whatsapp') }}
                                 </a>
@@ -129,7 +138,8 @@
                         <div class="card-body">
                             <i class="bi bi-controller fs-1 text-body-secondary mb-3 d-block"></i>
                             <p class="text-body-secondary mb-3">{{ __('messages.no_posts') }}</p>
-                            <button wire:click="resetFilters" class="btn btn-primary btn-sm">
+                            <button wire:click="resetFilters" wire:target="resetFilters" wire:loading.attr="disabled"
+                                wire:loading.class="opacity-75 cursor-wait" class="btn btn-primary btn-sm">
                                 {{ __('messages.reset_filters') }}
                             </button>
                         </div>

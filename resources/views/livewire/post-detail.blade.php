@@ -1,0 +1,143 @@
+<div class="container py-4">
+    {{-- Back Button --}}
+    <div class="mb-3">
+        <a href="{{ route('home') }}" class="btn btn-outline-secondary btn-sm">
+            <i class="bi bi-arrow-left me-1"></i>Back to Marketplace
+        </a>
+    </div>
+
+    {{-- Report Success Message --}}
+    @if (session('report_success'))
+        <div class="alert alert-warning alert-dismissible fade show">
+            <i class="bi bi-flag-fill me-2"></i>{{ session('report_success') }}
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+    @endif
+
+    <div class="row g-4">
+        {{-- Left Column: Screenshot Gallery & Description --}}
+        <div class="col-lg-7">
+            @php
+                $images = !empty($post->images)
+                    ? $post->images
+                    : ['https://placehold.co/800x500?text=' . urlencode($post->game->name ?? 'Game+Account')];
+                $mainImage = $images[$activeImageIndex] ?? $images[0];
+            @endphp
+
+            <div class="card border-0 shadow-sm overflow-hidden mb-3">
+                <div class="position-relative bg-dark text-center">
+                    @if ($post->is_featured)
+                        <span class="badge bg-warning text-dark position-absolute top-0 start-0 m-3 shadow-sm">
+                            <i class="bi bi-star-fill me-1"></i>{{ __('messages.featured') }}
+                        </span>
+                    @endif
+
+                    @if ($post->status->value === \App\Enums\PostStatusEnum::SOLD->value)
+                        <span class="badge bg-info position-absolute top-0 end-0 m-3 shadow-sm">
+                            SOLD
+                        </span>
+                    @endif
+
+                    <img src="{{ $mainImage }}" alt="{{ $post->title }}" class="img-fluid w-100"
+                        style="max-height: 440px; object-fit: contain;">
+                </div>
+
+                {{-- Thumbnails --}}
+                @if (count($images) > 1)
+                    <div class="card-body py-2">
+                        <div class="d-flex flex-wrap gap-2">
+                            @foreach ($images as $index => $imgUrl)
+                                <img src="{{ $imgUrl }}" wire:click="selectImage({{ $index }})"
+                                    alt="Screenshot {{ $index + 1 }}"
+                                    class="rounded border border-2 {{ $activeImageIndex === $index ? 'border-primary' : 'border-transparent opacity-75' }}"
+                                    style="width: 72px; height: 72px; object-fit: cover; cursor: pointer;">
+                            @endforeach
+                        </div>
+                    </div>
+                @endif
+            </div>
+
+            {{-- Description Card --}}
+            <div class="card border-0 shadow-sm">
+                <div class="card-header bg-body-tertiary fw-bold">
+                    Account Description
+                </div>
+                <div class="card-body">
+                    <p class="mb-0" style="white-space: pre-line;">{{ $post->description }}</p>
+                </div>
+            </div>
+        </div>
+
+        {{-- Right Column: Price, Specs, WhatsApp CTA, Safety Notice, Report --}}
+        <div class="col-lg-5">
+            <div class="card border-0 shadow-sm mb-3">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-center mb-2">
+                        <span class="badge bg-primary-subtle text-primary">{{ $post->game->name }}</span>
+                        <span class="badge bg-{{ $post->status->color() }}">{{ $post->status->toString() }}</span>
+                    </div>
+
+                    <h4 class="fw-bold mb-2">{{ $post->title }}</h4>
+
+                    <div class="fs-2 fw-bold text-success mb-3">
+                        Rs. {{ number_format($post->price_lkr) }}
+                    </div>
+
+                    {{-- Key Specs --}}
+                    <ul class="list-group list-group-flush mb-4">
+                        <li class="list-group-item d-flex justify-content-between px-0">
+                            <span
+                                class="text-body-secondary">{{ $post->game->attribute_label ?? 'Level / Spec' }}</span>
+                            <span class="fw-semibold">{{ $post->game_attribute_value ?: 'N/A' }}</span>
+                        </li>
+                        <li class="list-group-item d-flex justify-content-between px-0">
+                            <span class="text-body-secondary">Login Type</span>
+                            <span class="fw-semibold">{{ $post->login_type }}</span>
+                        </li>
+                        <li class="list-group-item d-flex justify-content-between px-0">
+                            <span class="text-body-secondary">Seller</span>
+                            <span class="fw-semibold">{{ $post->user->name }}</span>
+                        </li>
+                        <li class="list-group-item d-flex justify-content-between px-0">
+                            <span class="text-body-secondary">Posted</span>
+                            <span class="small text-body-secondary">{{ $post->created_at->diffForHumans() }}</span>
+                        </li>
+                    </ul>
+
+                    {{-- WhatsApp CTA --}}
+                    @if ($post->status->value === \App\Enums\PostStatusEnum::ACTIVE->value)
+                        <a href="{{ $post->whatsapp_link }}" target="_blank"
+                            class="btn btn-success btn-lg w-100 fw-semibold mb-2">
+                            <i class="bi bi-whatsapp me-2"></i>{{ __('messages.chat_whatsapp') }}
+                        </a>
+                    @else
+                        <button class="btn btn-secondary btn-lg w-100 mb-2" disabled>
+                            This account is {{ $post->status->toString() }}
+                        </button>
+                    @endif
+
+                    {{-- Report Button --}}
+                    <div class="d-grid mt-2">
+                        <button wire:click="reportPost" wire:target="reportPost"
+                            wire:loading.attr="disabled" wire:loading.class="opacity-75 cursor-wait"
+                            wire:confirm="Are you sure you want to report this post as suspicious or a scam?"
+                            class="btn btn-outline-danger btn-sm" {{ $hasReported ? 'disabled' : '' }}>
+                            <i class="bi bi-flag me-1"></i>
+                            {{ $hasReported ? 'Reported for Review' : 'Report this Post' }}
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            {{-- Mandatory Safety Notice --}}
+            <div class="alert alert-warning border-0 shadow-sm small mb-0">
+                <div class="fw-bold mb-1">
+                    <i class="bi bi-shield-exclamation me-1"></i>{{ __('messages.safety_title') }}
+                </div>
+                <p class="mb-0">
+                    {{ __('messages.safety_text') }}
+                </p>
+            </div>
+        </div>
+    </div>
+</div>

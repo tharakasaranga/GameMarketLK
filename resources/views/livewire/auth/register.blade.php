@@ -3,6 +3,8 @@
         <div class="col-md-5">
             <div class="card shadow-sm border-0">
                 <div class="card-body p-4">
+                    <x-application-logo class="d-block mx-auto mb-3"
+                        style="height: 5rem; width: auto; max-width: 100%;" />
                     <h4 class="fw-bold text-center mb-3">Create Account</h4>
 
                     <button type="button" id="google-login-btn"
@@ -57,9 +59,13 @@
                             <input type="password" wire:model="password_confirmation" class="form-control">
                         </div>
 
-                        <button type="submit" class="btn btn-primary w-100">
-                            <span wire:loading.remove>Register</span>
-                            <span wire:loading>Creating account...</span>
+                        <button type="submit" class="btn btn-primary w-100" wire:loading.attr="disabled"
+                            wire:target="register">
+                            <span wire:loading.remove wire:target="register">Register</span>
+                            <span wire:loading wire:target="register">
+                                <span class="spinner-border spinner-border-sm me-1" aria-hidden="true"></span>
+                                Creating account...
+                            </span>
                         </button>
                     </form>
 
