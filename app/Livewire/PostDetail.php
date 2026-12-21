@@ -3,8 +3,8 @@
 namespace App\Livewire;
 
 use App\Enums\PostStatusEnum;
-// use App\Enums\PostStatusEnum;
 use App\Models\AccountPost;
+use App\Models\Setting;
 use Livewire\Attributes\Layout;
 use Livewire\Component;
 
@@ -42,10 +42,16 @@ class PostDetail extends Component
         $this->post->increment('reports_count');
         $this->post->refresh();
 
+        $threshold = (int) Setting::get('auto_hide_reported_threshold', 5);
+        if ($threshold > 0 && $this->post->reports_count >= $threshold) {
+            $this->post->update(['status' => PostStatusEnum::PENDING->value]);
+        }
+
         session()->put("reported_post_{$this->post->id}", true);
         $this->hasReported = true;
 
         session()->flash('report_success', 'Thank you. This listing has been reported for admin review.');
+        $this->dispatch('toast', type: 'warning', message: 'Thank you. This listing has been reported for admin review.');
     }
 
     public function render()

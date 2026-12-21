@@ -6,6 +6,7 @@ use App\Enums\PostStatus;
 use App\Enums\PostStatusEnum;
 use App\Models\AccountPost;
 use App\Models\Game;
+use App\Models\Setting;
 use Cloudinary\Cloudinary;
 use Illuminate\Support\Facades\DB;
 use Livewire\Attributes\Layout;
@@ -37,6 +38,9 @@ class MyPosts extends Component
 
     protected function rules(): array
     {
+        $requireWhatsapp = Setting::get('require_whatsapp_to_post', '1') === '1';
+        $maxImages = (int) Setting::get('max_images_per_post', 5);
+
         return [
             'game_id' => 'required|exists:games,id',
             'title' => 'required|string|max:120',
@@ -44,8 +48,12 @@ class MyPosts extends Component
             'login_type' => 'required|string|max:50',
             'game_attribute_value' => 'nullable|string|max:100',
             'description' => 'required|string|min:10|max:2000',
-            'whatsapp_contact' => ['required', 'regex:/^(07\d{8}|947\d{8})$/'],
-            'newImages.*' => 'nullable|image|max:2048', // Max 2MB per image
+            'whatsapp_contact' => [
+                $requireWhatsapp ? 'required' : 'nullable',
+                'regex:/^(07\d{8}|947\d{8})$/',
+            ],
+            'newImages' => ['nullable', 'array', "max:{$maxImages}"],
+            'newImages.*' => 'nullable|image|max:2048',
         ];
     }
 
@@ -56,8 +64,27 @@ class MyPosts extends Component
 
     public function openCreateForm(): void
     {
-        if (auth()->user()->credits < 1) {
-            session()->flash('error', 'You need at least 1 credit to create a new post. Please top up your wallet.');
+        if (Setting::get('maintenance_mode', '0') === '1') {
+            session()->flash('error', 'New posts are paused while maintenance is in progress.');
+            $this->dispatch('toast', type: 'error', message: 'New posts are paused while maintenance is in progress.');
+            return;
+        }
+
+        $postCreditCost = (int) Setting::get('post_credit_cost', 1);
+        if ($postCreditCost > 0 && auth()->user()->credits < $postCreditCost) {
+            $message = "You need at least {$postCreditCost} credits to create a new post.";
+            session()->flash('error', $message);
+            $this->dispatch('toast', type: 'error', message: $message);
+            return;
+        }
+
+        if (
+            Setting::get('require_whatsapp_to_post', '1') === '1'
+            && empty(auth()->user()->whatsapp_number)
+        ) {
+            $message = 'Add a WhatsApp number to your profile before publishing.';
+            session()->flash('error', $message);
+            $this->dispatch('toast', type: 'error', message: $message);
             return;
         }
 
@@ -86,7 +113,23 @@ class MyPosts extends Component
 
     public function savePost(): void
     {
+        if (
+            !$this->editingPostId
+            && Setting::get('maintenance_mode', '0') === '1'
+        ) {
+            $message = 'New posts are paused while maintenance is in progress.';
+            session()->flash('error', $message);
+            $this->dispatch('toast', type: 'error', message: $message);
+            return;
+        }
+
         $this->validate();
+
+        $maxImages = (int) Setting::get('max_images_per_post', 5);
+        if (count($this->existingImages) + count($this->newImages) > $maxImages) {
+            $this->addError('newImages', "A listing can have up to {$maxImages} screenshots.");
+            return;
+        }
 
         $uploadedUrls = $this->existingImages;
 
@@ -125,14 +168,22 @@ class MyPosts extends Component
             ]);
 
             session()->flash('success', 'Post updated successfully.');
+            $this->dispatch('toast', type: 'success', message: 'Post updated successfully.');
         } else {
-            // CREATE new post + deduct 1 credit atomically
-            if (auth()->user()->credits < 1) {
-                session()->flash('error', 'Insufficient credits to create a post.');
+            $postCreditCost = (int) Setting::get('post_credit_cost', 1);
+            if ($postCreditCost > 0 && auth()->user()->credits < $postCreditCost) {
+                $message = "You need at least {$postCreditCost} credits to create a new post.";
+                session()->flash('error', $message);
+                $this->dispatch('toast', type: 'error', message: $message);
                 return;
             }
 
-            DB::transaction(function () use ($uploadedUrls) {
+            $status = Setting::get('post_approval_required', '1') === '1'
+                ? PostStatusEnum::PENDING->value
+                : PostStatusEnum::ACTIVE->value;
+            $expiresAt = now()->addDays((int) Setting::get('post_max_days', 30));
+
+            DB::transaction(function () use ($uploadedUrls, $postCreditCost, $status, $expiresAt) {
                 $user = auth()->user();
 
                 AccountPost::create([
@@ -145,14 +196,21 @@ class MyPosts extends Component
                     'description' => $this->description,
                     'whatsapp_contact' => $this->whatsapp_contact,
                     'images' => $uploadedUrls,
-                    'status' => PostStatusEnum::PENDING->value,
+                    'status' => $status,
                     'is_featured' => false,
+                    'expires_at' => $expiresAt,
                 ]);
 
-                $user->decrement('credits', 1);
+                if ($postCreditCost > 0) {
+                    $user->decrement('credits', $postCreditCost);
+                }
             });
 
-            session()->flash('success', 'Post published successfully! (1 credit used)');
+            $message = $postCreditCost > 0
+                ? "Post published successfully! ({$postCreditCost} credit(s) used)"
+                : 'Post published successfully!';
+            session()->flash('success', $message);
+            $this->dispatch('toast', type: 'success', message: $message);
         }
 
         $this->closeForm();
@@ -166,6 +224,7 @@ class MyPosts extends Component
 
         $post->update(['status' => PostStatusEnum::SOLD->value]);
         session()->flash('success', 'Post marked as Sold.');
+        $this->dispatch('toast', type: 'success', message: 'Post marked as Sold.');
     }
 
     public function deletePost(int $postId): void
@@ -176,6 +235,7 @@ class MyPosts extends Component
 
         $post->delete();
         session()->flash('success', 'Post deleted successfully.');
+        $this->dispatch('toast', type: 'success', message: 'Post deleted successfully.');
     }
 
     public function removeExistingImage(int $index): void
@@ -208,27 +268,34 @@ class MyPosts extends Component
 
     public function boostPost(int $postId): void
     {
-        $cost = 2; // 2 Credits for 7 days featured
+        $cost = (int) Setting::get('boost_credit_cost', 2);
+        $duration = (int) Setting::get('boost_duration_days', 7);
 
-        if (auth()->user()->credits < $cost) {
-            session()->flash('error', "You need at least {$cost} credits to boost a post for 7 days.");
+        if ($cost > 0 && auth()->user()->credits < $cost) {
+            $message = "You need at least {$cost} credits to boost a post for {$duration} days.";
+            session()->flash('error', $message);
+            $this->dispatch('toast', type: 'error', message: $message);
             return;
         }
 
-        DB::transaction(function () use ($postId, $cost) {
+        DB::transaction(function () use ($postId, $cost, $duration) {
             $post = AccountPost::where('id', $postId)
                 ->where('user_id', auth()->id())
                 ->firstOrFail();
 
             $post->update([
                 'is_featured' => true,
-                'featured_until' => now()->addDays(7),
+                'featured_until' => now()->addDays($duration),
             ]);
 
-            auth()->user()->decrement('credits', $cost);
+            if ($cost > 0) {
+                auth()->user()->decrement('credits', $cost);
+            }
         });
 
-        session()->flash('success', 'Post boosted! It will stay featured at the top for 7 days.');
+        $message = "Post boosted! It will stay featured at the top for {$duration} days.";
+        session()->flash('success', $message);
+        $this->dispatch('toast', type: 'success', message: $message);
     }
 
     public function render()

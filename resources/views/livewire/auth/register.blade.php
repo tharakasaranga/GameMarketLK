@@ -1,20 +1,20 @@
-<div class="container py-5">
+<div class="container py-4 py-sm-5 px-3">
     <div class="row justify-content-center">
-        <div class="col-md-5">
-            <div class="card shadow-sm border-0">
-                <div class="card-body p-4">
+        <div class="col-12 col-sm-10 col-md-6 col-lg-5">
+            <div class="card shadow-sm border-0 rounded-3 bg-body">
+                <div class="card-body p-3 p-sm-4">
                     <x-application-logo class="d-block mx-auto mb-3"
                         style="height: 5rem; width: auto; max-width: 100%;" />
                     <h4 class="fw-bold text-center mb-3">Create Account</h4>
 
                     <button type="button" id="google-login-btn"
-                        class="btn btn-outline-dark w-100 mb-3 d-flex align-items-center justify-content-center gap-2">
+                        class="btn btn-outline-secondary w-100 mb-3 d-flex align-items-center justify-content-center gap-2 touch-target">
                         <img src="https://www.gstatic.com/firebasejs/ui/2.0.0/images/auth/google.svg" width="18"
                             alt="Google">
                         Continue with Google
                     </button>
 
-                    <div class="text-center text-muted small mb-3">— OR —</div>
+                    <div class="text-center text-body-secondary small mb-3">— OR —</div>
 
                     <form wire:submit="register">
                         <div class="mb-3">
@@ -59,7 +59,7 @@
                             <input type="password" wire:model="password_confirmation" class="form-control">
                         </div>
 
-                        <button type="submit" class="btn btn-primary w-100" wire:loading.attr="disabled"
+                        <button type="submit" class="btn btn-primary w-100 touch-target" wire:loading.attr="disabled"
                             wire:target="register">
                             <span wire:loading.remove wire:target="register">Register</span>
                             <span wire:loading wire:target="register">
@@ -70,7 +70,7 @@
                     </form>
 
                     <p class="text-center small mt-3 mb-0">
-                        Already have an account? <a href="{{ route('login') }}">Login</a>
+                        Already have an account? <a href="{{ route('login') }}" class="fw-semibold">Login</a>
                     </p>
                 </div>
             </div>

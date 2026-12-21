@@ -35,10 +35,112 @@
             transform: translateY(-4px);
             box-shadow: 0 .5rem 1.25rem rgba(0, 0, 0, 0.15) !important;
         }
+
+        .admin-kpi {
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+        }
+
+        .admin-kpi:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 .5rem 1.25rem rgba(0, 0, 0, 0.12) !important;
+        }
+
+        .focus-ring:focus-visible,
+        .btn:focus-visible,
+        .form-control:focus-visible,
+        .form-select:focus-visible {
+            box-shadow: 0 0 0 .25rem rgba(13, 110, 253, .25);
+        }
+
+        .toast-stack {
+            z-index: 1090;
+            top: 72px !important;
+        }
+
+        .category-scroll {
+            scrollbar-width: thin;
+        }
+
+        .mobile-action-bar {
+            z-index: 1040;
+        }
+
+        html,
+        body,
+        main {
+            overflow-x: hidden;
+        }
+
+        main {
+            min-width: 0;
+        }
+
+        .navbar .nav-item > .btn,
+        .navbar .nav-item > form .btn {
+            width: 100%;
+        }
+
+        @media (max-width: 575.98px) {
+            .touch-target {
+                min-height: 44px;
+                min-width: 44px;
+            }
+
+            .container {
+                padding-inline: 12px;
+            }
+
+            .form-control,
+            .form-select {
+                font-size: 16px;
+            }
+
+            .toast-stack {
+                top: 64px !important;
+                left: 12px !important;
+                right: 12px !important;
+            }
+
+            .toast-stack .toast {
+                width: 100%;
+            }
+
+
+        }
+
+        @media (min-width: 992px) {
+            .navbar .nav-item > .btn,
+            .navbar .nav-item > form .btn {
+                width: auto;
+            }
+        }
+
+        @media (max-width: 991.98px) {
+            body.has-mobile-action-bar {
+                padding-bottom: 92px;
+            }
+
+            .toast-stack {
+                top: 72px !important;
+            }
+        }
+
+        @media (min-width: 576px) {
+            .w-sm-auto {
+                width: auto !important;
+            }
+        }
+
+        @media (min-width: 768px) {
+            .w-md-auto {
+                width: auto !important;
+            }
+        }
     </style>
 </head>
 
-<body class="d-flex flex-column min-vh-100">
+<body
+    class="d-flex flex-column min-vh-100 overflow-x-hidden {{ request()->routeIs('posts.show') ? 'has-mobile-action-bar' : '' }}">
 
     {{-- Navbar --}}
     <nav class="navbar navbar-expand-lg border-bottom sticky-top bg-body-tertiary shadow-sm">
@@ -48,58 +150,58 @@
                 <span>{{ __('messages.app_name') }}</span>
             </a>
 
-            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#mainNav">
-                <span class="navbar-toggler-icon"></span>
-            </button>
+            <div class="d-flex align-items-center gap-2 ms-auto">
+                <div class="dropdown">
+                    <button class="btn btn-outline-secondary btn-sm touch-target dropdown-toggle"
+                        data-bs-toggle="dropdown" aria-expanded="false" aria-label="Change language">
+                        <i class="bi bi-translate me-1"></i>
+                        @switch(app()->getLocale())
+                            @case('si')
+                                සිං
+                            @break
+                            @case('ta')
+                                த
+                            @break
+                            @default
+                                EN
+                        @endswitch
+                    </button>
+                    <ul class="dropdown-menu dropdown-menu-end">
+                        <li><a class="dropdown-item {{ app()->getLocale() === 'en' ? 'active' : '' }}"
+                                href="{{ route('lang.switch', 'en') }}">English</a></li>
+                        <li><a class="dropdown-item {{ app()->getLocale() === 'si' ? 'active' : '' }}"
+                                href="{{ route('lang.switch', 'si') }}">සිංහල</a></li>
+                        <li><a class="dropdown-item {{ app()->getLocale() === 'ta' ? 'active' : '' }}"
+                                href="{{ route('lang.switch', 'ta') }}">தமிழ்</a></li>
+                    </ul>
+                </div>
+
+                <button type="button" id="theme-toggle-btn"
+                    class="btn btn-outline-secondary btn-sm touch-target" title="Toggle theme"
+                    aria-label="Toggle color theme">
+                    <i class="bi bi-moon-stars-fill" id="theme-icon"></i>
+                </button>
+
+                <button class="navbar-toggler" type="button" data-bs-toggle="collapse"
+                    data-bs-target="#mainNav" aria-controls="mainNav" aria-expanded="false"
+                    aria-label="Toggle navigation">
+                    <span class="navbar-toggler-icon"></span>
+                </button>
+            </div>
 
             <div class="collapse navbar-collapse" id="mainNav">
                 <ul class="navbar-nav ms-auto align-items-lg-center gap-2 mt-3 mt-lg-0">
 
-                    {{-- Language Switcher --}}
-                    <li class="nav-item dropdown">
-                        <button class="btn btn-outline-secondary btn-sm dropdown-toggle" data-bs-toggle="dropdown">
-                            <i class="bi bi-translate me-1"></i>
-                            @switch(app()->getLocale())
-                                @case('si')
-                                    සිංහල
-                                @break
-
-                                @case('ta')
-                                    தமிழ்
-                                @break
-
-                                @default
-                                    EN
-                            @endswitch
-                        </button>
-                        <ul class="dropdown-menu dropdown-menu-end">
-                            <li><a class="dropdown-item {{ app()->getLocale() === 'en' ? 'active' : '' }}"
-                                    href="{{ route('lang.switch', 'en') }}">English</a></li>
-                            <li><a class="dropdown-item {{ app()->getLocale() === 'si' ? 'active' : '' }}"
-                                    href="{{ route('lang.switch', 'si') }}">සිංහල</a></li>
-                            <li><a class="dropdown-item {{ app()->getLocale() === 'ta' ? 'active' : '' }}"
-                                    href="{{ route('lang.switch', 'ta') }}">தமிழ்</a></li>
-                        </ul>
-                    </li>
-
-                    {{-- Light / Dark Mode Toggle --}}
-                    <li class="nav-item">
-                        <button type="button" id="theme-toggle-btn" class="btn btn-outline-secondary btn-sm"
-                            title="Toggle theme">
-                            <i class="bi bi-moon-stars-fill" id="theme-icon"></i>
-                        </button>
-                    </li>
-
                     @auth
                         @if (auth()->user()->isAdmin())
                             <li class="nav-item">
-                                <a href="{{ route('admin.dashboard') }}" class="btn btn-danger btn-sm">
+                                <a href="{{ route('admin.dashboard') }}" class="btn btn-danger btn-sm touch-target">
                                     <i class="bi bi-shield-lock me-1"></i>Admin
                                 </a>
                             </li>
                         @endif
                         <li class="nav-item">
-                            <span class="badge bg-warning text-dark py-2 px-3">
+                            <span class="badge bg-warning-subtle text-warning-emphasis py-2 px-3">
                                 <i class="bi bi-coin me-1"></i>{{ __('messages.credits') }}: {{ auth()->user()->credits }}
                             </span>
                         </li>
@@ -111,35 +213,42 @@
                                 onsubmit="const button = this.querySelector('button[type=submit]'); button.disabled = true; button.innerHTML = '<span class=&quot;spinner-border spinner-border-sm me-1&quot; aria-hidden=&quot;true&quot;></span>Loading...';">
                                 @csrf
                                 <button type="submit"
-                                    class="btn btn-outline-danger btn-sm">{{ __('messages.logout') }}</button>
+                                    class="btn btn-outline-danger btn-sm touch-target">{{ __('messages.logout') }}</button>
                             </form>
                         </li>
                         <li class="nav-item">
-                            <a href="{{ route('user.posts') }}" class="btn btn-primary btn-sm">
+                            <a href="{{ route('user.posts') }}" class="btn btn-primary btn-sm touch-target">
                                 <i class="bi bi-plus-circle me-1"></i>My Posts
                             </a>
                         </li>
                         <li class="nav-item">
                             <a href="{{ route('user.wallet') }}"
-                                class="badge bg-warning text-dark text-decoration-none py-2 px-3">
-                                <i class="bi bi-coin me-1"></i>{{ __('messages.credits') }}: {{ auth()->user()->credits }}
-                                (+)
+                                class="badge bg-warning-subtle text-warning-emphasis text-decoration-none py-2 px-3">
+                                <i class="bi bi-coin me-1"></i>{{ __('messages.credits') }}:
+                                {{ auth()->user()->credits }} (+)
                             </a>
                         </li>
                     @else
                         <li class="nav-item">
                             <a href="{{ route('login') }}"
-                                class="btn btn-outline-primary btn-sm">{{ __('messages.login') }}</a>
+                                class="btn btn-outline-primary btn-sm touch-target">{{ __('messages.login') }}</a>
                         </li>
                         <li class="nav-item">
                             <a href="{{ route('register') }}"
-                                class="btn btn-primary btn-sm">{{ __('messages.register') }}</a>
+                                class="btn btn-primary btn-sm touch-target">{{ __('messages.register') }}</a>
                         </li>
                     @endauth
                 </ul>
             </div>
         </div>
     </nav>
+
+    @if (\App\Models\Setting::get('maintenance_mode', '0') === '1')
+        <div class="alert alert-warning border-0 rounded-0 shadow-sm mb-0 text-center">
+            <i class="bi bi-tools me-1"></i>
+            {{ __('messages.maintenance_banner') }}
+        </div>
+    @endif
 
     <main class="flex-grow-1">
         {{ $slot }}
@@ -165,8 +274,69 @@
         </div>
     </footer>
 
+    <div class="toast-container position-fixed top-0 end-0 p-3 toast-stack" aria-live="polite"
+        aria-atomic="true" id="toast-stack"></div>
+
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
     @livewireScripts
+
+    <script>
+        function showToast(type, message) {
+            const stack = document.getElementById('toast-stack');
+            if (!stack) return;
+
+            const palette = {
+                success: ['text-bg-success', 'bi-check-circle-fill'],
+                error: ['text-bg-danger', 'bi-x-circle-fill'],
+                warning: ['text-bg-warning', 'bi-exclamation-triangle-fill'],
+                info: ['text-bg-info', 'bi-info-circle-fill']
+            };
+            const [colorClass, iconClass] = palette[type] || palette.info;
+            const toast = document.createElement('div');
+            toast.className = `toast align-items-center border-0 ${colorClass}`;
+            toast.setAttribute('role', 'alert');
+            toast.setAttribute('aria-live', 'assertive');
+            toast.setAttribute('aria-atomic', 'true');
+            const flex = document.createElement('div');
+            flex.className = 'd-flex';
+            const body = document.createElement('div');
+            body.className = 'toast-body';
+            const icon = document.createElement('i');
+            icon.className = `bi ${iconClass} me-2`;
+            body.appendChild(icon);
+            body.appendChild(document.createTextNode(message));
+            const close = document.createElement('button');
+            close.type = 'button';
+            close.className = 'btn-close btn-close-white me-2 m-auto';
+            close.dataset.bsDismiss = 'toast';
+            close.setAttribute('aria-label', 'Close');
+            flex.append(body, close);
+            toast.appendChild(flex);
+            stack.appendChild(toast);
+            const instance = bootstrap.Toast.getOrCreateInstance(toast, {
+                delay: 4200
+            });
+            instance.show();
+            toast.addEventListener('hidden.bs.toast', () => toast.remove());
+        }
+
+        document.addEventListener('livewire:init', () => {
+            Livewire.on('toast', ({
+                type,
+                message
+            }) => showToast(type, message));
+        });
+
+        @if (session('success'))
+            showToast('success', @json(session('success')));
+        @endif
+        @if (session('error'))
+            showToast('error', @json(session('error')));
+        @endif
+        @if (session('report_success'))
+            showToast('warning', @json(session('report_success')));
+        @endif
+    </script>
 
     {{-- Dark/Light Mode Script --}}
     <script>
@@ -247,13 +417,13 @@
                     if (data.success) {
                         window.location.href = data.redirect;
                     } else {
-                        alert(data.message || 'Google login failed.');
+                        showToast('error', data.message || 'Google login failed.');
                         btn.disabled = false;
                         btn.innerHTML = originalHtml;
                     }
                 } catch (error) {
                     console.error('Firebase Google Login Error:', error);
-                    alert('Google Sign-In failed: ' + error.message);
+                    showToast('error', 'Google Sign-In failed: ' + error.message);
                     btn.disabled = false;
                     btn.innerHTML = originalHtml;
                 }

@@ -5,6 +5,7 @@ namespace App\Livewire\Auth;
 use App\Enums\UserRole;
 use App\Enums\UserRoleEnum;
 use App\Models\User;
+use App\Models\Setting;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;
 use Livewire\Attributes\Layout;
@@ -44,11 +45,12 @@ class Register extends Component
             'whatsapp_number' => $this->whatsapp_number,
             'password' => Hash::make($this->password),
             'role' => UserRoleEnum::USER->value,
-            'credits' => 0,
+            'credits' => (int) Setting::get('welcome_free_credits', 0),
             'is_banned' => false,
         ]);
 
         Auth::login($user);
+        session()->flash('success', 'Your account has been created.');
 
         return redirect()->route('login');
     }

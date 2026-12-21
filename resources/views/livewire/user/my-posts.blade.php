@@ -5,34 +5,20 @@
             <h3 class="fw-bold mb-0">My Account Posts</h3>
             <small class="text-body-secondary">Manage your listings, edit details, or mark accounts as sold.</small>
         </div>
-        <div class="d-flex align-items-center gap-2">
-            <span class="badge bg-warning text-dark py-2 px-3">
+        <div class="d-flex flex-wrap align-items-center gap-2">
+            <span class="badge bg-warning-subtle text-warning-emphasis py-2 px-3">
                 <i class="bi bi-coin me-1"></i>Credits: {{ auth()->user()->credits }}
             </span>
             <button wire:click="openCreateForm" wire:target="openCreateForm" wire:loading.attr="disabled"
-                wire:loading.class="opacity-75 cursor-wait" class="btn btn-primary btn-sm">
+                wire:loading.class="opacity-75 cursor-wait"                 class="btn btn-primary btn-sm touch-target">
                 <i class="bi bi-plus-lg me-1"></i>Add New Post
             </button>
         </div>
     </div>
 
-    {{-- Flash Messages --}}
-    @if (session('success'))
-        <div class="alert alert-success alert-dismissible fade show">
-            {{ session('success') }}
-            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
-        </div>
-    @endif
-    @if (session('error'))
-        <div class="alert alert-danger alert-dismissible fade show">
-            {{ session('error') }}
-            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
-        </div>
-    @endif
-
     {{-- Create / Edit Form Card --}}
     @if ($showForm)
-        <div class="card border-0 shadow-sm mb-4">
+        <div class="card border-0 shadow-sm rounded-3 mb-4 bg-body">
             <div class="card-header bg-body-tertiary d-flex justify-content-between align-items-center">
                 <h6 class="fw-bold mb-0">
                     {{ $editingPostId ? 'Edit Post' : 'Create New Account Post (Uses 1 Credit)' }}
@@ -43,7 +29,7 @@
             <div class="card-body">
                 <form wire:submit="savePost">
                     <div class="row g-3">
-                        <div class="col-md-4">
+                        <div class="col-12 col-md-4">
                             <label class="form-label">Game</label>
                             <select wire:model.live="game_id"
                                 class="form-select @error('game_id') is-invalid @enderror">
@@ -57,7 +43,7 @@
                             @enderror
                         </div>
 
-                        <div class="col-md-4">
+                        <div class="col-12 col-md-4">
                             <label class="form-label">{{ $attributeLabel }}</label>
                             <input type="text" wire:model="game_attribute_value"
                                 class="form-control @error('game_attribute_value') is-invalid @enderror"
@@ -67,7 +53,7 @@
                             @enderror
                         </div>
 
-                        <div class="col-md-4">
+                        <div class="col-12 col-md-4">
                             <label class="form-label">Login Type</label>
                             <select wire:model="login_type" class="form-select">
                                 <option value="Google">Google</option>
@@ -78,7 +64,7 @@
                             </select>
                         </div>
 
-                        <div class="col-md-6">
+                        <div class="col-12 col-md-6">
                             <label class="form-label">Post Title</label>
                             <input type="text" wire:model="title"
                                 class="form-control @error('title') is-invalid @enderror"
@@ -88,7 +74,7 @@
                             @enderror
                         </div>
 
-                        <div class="col-md-3">
+                        <div class="col-12 col-sm-6 col-md-3">
                             <label class="form-label">Price (LKR)</label>
                             <input type="number" wire:model="price_lkr"
                                 class="form-control @error('price_lkr') is-invalid @enderror" placeholder="5000">
@@ -97,7 +83,7 @@
                             @enderror
                         </div>
 
-                        <div class="col-md-3">
+                        <div class="col-12 col-sm-6 col-md-3">
                             <label class="form-label">WhatsApp Number</label>
                             <input type="text" wire:model="whatsapp_contact"
                                 class="form-control @error('whatsapp_contact') is-invalid @enderror"
@@ -139,19 +125,20 @@
                                                 wire:click="removeExistingImage({{ $index }})"
                                                 wire:target="removeExistingImage" wire:loading.attr="disabled"
                                                 wire:loading.class="opacity-75 cursor-wait"
-                                                class="btn btn-danger btn-sm position-absolute top-0 end-0 p-0 px-1"
-                                                style="font-size: 10px;">×</button>
+                                                class="btn btn-danger btn-sm position-absolute top-0 end-0 p-0"
+                                                style="width: 44px; height: 44px;">×</button>
                                         </div>
                                     @endforeach
                                 </div>
                             @endif
                         </div>
 
-                        <div class="col-12 d-flex justify-content-end gap-2 mt-3">
+                        <div class="col-12 d-flex flex-column flex-sm-row justify-content-end gap-2 mt-3">
                             <button type="button" wire:click="closeForm" wire:target="closeForm"
                                 wire:loading.attr="disabled" wire:loading.class="opacity-75 cursor-wait"
-                                class="btn btn-outline-secondary">Cancel</button>
-                            <button type="submit" id="save-post-button" class="btn btn-success"
+                                class="btn btn-outline-secondary w-100 w-sm-auto touch-target">Cancel</button>
+                            <button type="submit" id="save-post-button"
+                                class="btn btn-success w-100 w-sm-auto touch-target"
                                 wire:loading.attr="disabled" wire:target="savePost"
                                 wire:loading.class="opacity-75 cursor-wait">
                                 <span wire:loading.remove wire:target="savePost">
@@ -212,13 +199,13 @@
                                                 (error) => {
                                                     status.hidden = true;
                                                     submitButton.disabled = false;
-                                                    alert('Image upload failed: ' + error);
+                                                    showToast('error', 'Image upload failed: ' + error);
                                                 },
                                             );
                                         } catch (error) {
                                             status.hidden = true;
                                             submitButton.disabled = false;
-                                            alert('Image compression failed: ' + error.message);
+                                            showToast('error', 'Image compression failed: ' + error.message);
                                         }
                                     });
                                 }, 0);
@@ -231,15 +218,15 @@
     @endif
 
     {{-- User Posts Table --}}
-    <div class="card border-0 shadow-sm">
+    <div class="card border-0 shadow-sm rounded-3 overflow-hidden bg-body">
         <div class="table-responsive">
             <table class="table table-hover align-middle mb-0">
-                <thead class="table-light">
+                <thead class="bg-body-tertiary">
                     <tr>
                         <th>Account</th>
-                        <th>Game</th>
-                        <th>Price</th>
-                        <th>Status</th>
+                        <th class="d-none d-md-table-cell">Game</th>
+                        <th class="d-none d-md-table-cell">Price</th>
+                        <th class="d-none d-md-table-cell">Status</th>
                         <th class="text-end">Actions</th>
                     </tr>
                 </thead>
@@ -253,12 +240,17 @@
                                     <div>
                                         <div class="fw-semibold">{{ $post->title }}</div>
                                         <small class="text-body-secondary">{{ $post->game_attribute_value }}</small>
+                                        <div class="d-md-none small text-body-secondary mt-1">
+                                            {{ $post->game->name }} · Rs. {{ number_format($post->price_lkr) }}
+                                            · {{ $post->status->toString() }}
+                                        </div>
                                     </div>
                                 </div>
                             </td>
-                            <td>{{ $post->game->name }}</td>
-                            <td class="fw-bold text-success">Rs. {{ number_format($post->price_lkr) }}</td>
-                            <td>
+                            <td class="d-none d-md-table-cell">{{ $post->game->name }}</td>
+                            <td class="d-none d-md-table-cell fw-bold text-success">Rs.
+                                {{ number_format($post->price_lkr) }}</td>
+                            <td class="d-none d-md-table-cell">
                                 <span class="badge bg-{{ $post->status->color() }}">
                                     {{ $post->status->toString() }}
                                 </span>
@@ -267,21 +259,41 @@
                                 <div class="btn-group btn-group-sm">
                                     <button wire:click="editPost({{ $post->id }})" wire:target="editPost"
                                         wire:loading.attr="disabled" wire:loading.class="opacity-75 cursor-wait"
-                                        class="btn btn-outline-primary" title="Edit">
-                                        <i class="bi bi-pencil"></i>
+                                        class="btn btn-outline-primary touch-target" title="Edit">
+                                        <span wire:loading.remove wire:target="editPost"><i
+                                                class="bi bi-pencil"></i></span>
+                                        <span wire:loading wire:target="editPost"><span
+                                                class="spinner-border spinner-border-sm"></span></span>
                                     </button>
+                                    @if (!$post->is_featured)
+                                        <button wire:click="boostPost({{ $post->id }})" wire:target="boostPost"
+                                            wire:loading.attr="disabled" wire:loading.class="opacity-75 cursor-wait"
+                                            wire:confirm="Boost this post for 7 days? This uses 2 credits."
+                                            class="btn btn-outline-warning touch-target" title="Boost for 7 days">
+                                            <span wire:loading.remove wire:target="boostPost"><i
+                                                    class="bi bi-lightning-charge"></i></span>
+                                            <span wire:loading wire:target="boostPost"><span
+                                                    class="spinner-border spinner-border-sm"></span></span>
+                                        </button>
+                                    @endif
                                     @if ($post->status->value === \App\Enums\PostStatusEnum::ACTIVE->value)
                                         <button wire:click="markAsSold({{ $post->id }})" wire:target="markAsSold"
                                             wire:loading.attr="disabled" wire:loading.class="opacity-75 cursor-wait"
-                                            class="btn btn-outline-info" title="Mark as Sold">
-                                            <i class="bi bi-check2-circle"></i>
+                                            class="btn btn-outline-info touch-target" title="Mark as Sold">
+                                            <span wire:loading.remove wire:target="markAsSold"><i
+                                                    class="bi bi-check2-circle"></i></span>
+                                            <span wire:loading wire:target="markAsSold"><span
+                                                    class="spinner-border spinner-border-sm"></span></span>
                                         </button>
                                     @endif
                                     <button wire:click="deletePost({{ $post->id }})" wire:target="deletePost"
                                         wire:loading.attr="disabled" wire:loading.class="opacity-75 cursor-wait"
                                         wire:confirm="Are you sure you want to delete this post?"
-                                        class="btn btn-outline-danger" title="Delete">
-                                        <i class="bi bi-trash"></i>
+                                        class="btn btn-outline-danger touch-target" title="Delete">
+                                        <span wire:loading.remove wire:target="deletePost"><i
+                                                class="bi bi-trash"></i></span>
+                                        <span wire:loading wire:target="deletePost"><span
+                                                class="spinner-border spinner-border-sm"></span></span>
                                     </button>
                                 </div>
                             </td>

@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Auth;
 
 use App\Enums\UserRoleEnum;
 use App\Http\Controllers\Controller;
+use App\Models\Setting;
 use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -27,7 +28,7 @@ class FirebaseAuthController extends Controller
                 'last_name' => $lastName,
                 'password' => null,
                 'role' => UserRoleEnum::USER->value,
-                'credits' => 0,
+                'credits' => (int) Setting::get('welcome_free_credits', 0),
                 'is_banned' => false,
             ]
         );

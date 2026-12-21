@@ -1,6 +1,6 @@
 <x-layouts.app title="Terms & Conditions - LK Game Market">
     <div class="container py-5" style="max-width: 850px;">
-        <div class="card border-0 shadow-sm">
+        <div class="card border-0 shadow-sm rounded-3 bg-body">
             <div class="card-body p-4 p-md-5">
                 <h2 class="fw-bold mb-3"><i class="bi bi-file-text text-primary me-2"></i>Terms & Conditions</h2>
                 <p class="text-body-secondary small mb-4">Last updated: {{ date('Y-m-d') }}</p>

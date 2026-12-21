@@ -25,6 +25,7 @@ class AccountPost extends Model
         'status',
         'is_featured',
         'featured_until',
+        'expires_at',
         'reports_count',
     ];
 
@@ -35,6 +36,7 @@ class AccountPost extends Model
             'price_lkr' => 'decimal:2',
             'is_featured' => 'boolean',
             'featured_until' => 'datetime',
+            'expires_at' => 'datetime',
             'reports_count' => 'integer',
             'status' => PostStatusEnum::class,
         ];

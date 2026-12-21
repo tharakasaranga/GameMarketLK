@@ -55,6 +55,10 @@ class MarketplaceBrowser extends Component
         $games = Game::where('is_active', true)->get();
 
         $posts = AccountPost::with(['game', 'user'])->where('status', PostStatusEnum::ACTIVE)
+            ->where(function ($query) {
+                $query->whereNull('expires_at')
+                    ->orWhere('expires_at', '>', now());
+            })
             ->when($this->game_id, fn($q) => $q->where('game_id', $this->game_id))
             ->when($this->search, function ($q) {
                 $q->where(function ($sub) {

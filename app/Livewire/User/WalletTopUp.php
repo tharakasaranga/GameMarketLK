@@ -5,6 +5,7 @@ namespace App\Livewire\User;
 use App\Enums\TransactionStatus;
 use App\Enums\TransactionStatusEnum;
 use App\Models\CreditTransaction;
+use App\Models\Setting;
 use Livewire\Attributes\Layout;
 use Livewire\Component;
 
@@ -48,13 +49,18 @@ class WalletTopUp extends Component
         ]);
 
         session()->flash('success', "Top-up request logged! Please send your Rs. {$pack['price']} payment receipt via WhatsApp for quick approval.");
+        $this->dispatch('toast', type: 'success', message: "Top-up request logged! Please send your Rs. {$pack['price']} payment receipt via WhatsApp for quick approval.");
     }
 
     public function getWhatsappReceiptUrlProperty(): string
     {
         $user = auth()->user();
         $pack = $this->packages[$this->selectedPack];
-        $adminNumber = preg_replace('/[^0-9]/', '', env('ADMIN_WHATSAPP_NUMBER', '94700000000'));
+        $adminNumber = preg_replace(
+            '/[^0-9]/',
+            '',
+            (string) Setting::get('admin_whatsapp_number', '94700000000')
+        );
 
         $message = "Hi LK Game Market Admin!\n\n"
             . "I would like to top up my credits.\n"
@@ -76,6 +82,10 @@ class WalletTopUp extends Component
         return view('livewire.user.wallet-top-up', [
             'transactions' => $transactions,
             'activePack' => $this->packages[$this->selectedPack],
+            'topupOperatingHours' => (string) Setting::get(
+                'topup_operating_hours',
+                '8:00 AM – 10:00 PM'
+            ),
         ]);
     }
 }
