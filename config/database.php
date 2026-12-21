@@ -60,7 +60,7 @@ return [
             'strict' => true,
             'engine' => null,
             'options' => extension_loaded('pdo_mysql') ? [
-                // Mysql::ATTR_SSL_CA => env('MYSQL_ATTR_SSL_CA') ?: base_path('isrgrootx1.pem'),
+                Mysql::ATTR_SSL_CA => env('MYSQL_ATTR_SSL_CA') ?: base_path('isrgrootx1.pem'),
                 Mysql::ATTR_SSL_VERIFY_SERVER_CERT => false,
             ] : [],
         ],
