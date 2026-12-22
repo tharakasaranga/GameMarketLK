@@ -431,6 +431,7 @@
         }
     </script>
     <script src="https://cdn.jsdelivr.net/npm/browser-image-compression@2.0.2/dist/browser-image-compression.js"></script>
+    <x-global-loading />
 </body>
 
 </html>

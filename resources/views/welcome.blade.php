@@ -141,5 +141,6 @@
                 </div>
             </div>
         </div>
+        <x-global-loading />
     </body>
 </html>
