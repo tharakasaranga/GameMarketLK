@@ -1,18 +1,18 @@
 <div>
     {{-- Hero Section --}}
-    <section class="hero-gradient text-white py-5">
+    <section class="gm-hero text-white py-5">
         <div class="container text-center">
-            <img src="{{ asset('images/logo.png') }}" alt="{{ __('messages.app_name') }}" class="d-block mx-auto mb-3"
-                style="height: 8rem; width: auto; max-width: 100%;">
-            <h1 class="display-6 fw-bold mb-3">{{ __('messages.hero_title') }}</h1>
-            <p class="lead opacity-75 mx-auto mb-4" style="max-width: 680px;">
+            <img src="{{ asset('images/logo.png') }}" alt="{{ __('messages.app_name') }}"
+                class="gm-hero-logo d-block mx-auto mb-3">
+            <h1 class="display-6 fw-bold mb-2">{{ __('messages.hero_title') }}</h1>
+            <p class="gm-hero-copy lead opacity-75 mx-auto mb-4">
                 {{ __('messages.hero_subtitle') }}
             </p>
 
             {{-- Search Bar --}}
             <div class="row justify-content-center">
                 <div class="col-md-8 col-lg-6">
-                    <div class="input-group input-group-lg shadow-sm">
+                    <div class="input-group input-group-lg shadow-sm rounded-4 overflow-hidden">
                         <span class="input-group-text bg-body border-0">
                             <i class="bi bi-search text-primary"></i>
                         </span>
@@ -26,6 +26,9 @@
                             </button>
                         @endif
                     </div>
+                    <a href="{{ route('user.posts') }}" class="btn btn-success touch-target mt-3 fw-semibold">
+                        <i class="bi bi-plus-circle me-1"></i>{{ __('messages.sell_account') }}
+                    </a>
                 </div>
             </div>
         </div>
@@ -48,16 +51,16 @@
         </div>
 
         {{-- Game Category Pills --}}
-        <div class="d-flex flex-nowrap gap-2 mb-3 overflow-auto pb-2 category-scroll">
+        <div class="d-flex flex-nowrap gap-2 mb-3 overflow-auto pb-2 gm-category-scroll">
             <button wire:click="selectGame(null)" wire:target="selectGame" wire:loading.attr="disabled"
                 wire:loading.class="opacity-75 cursor-wait"
-                class="btn btn-sm flex-shrink-0 touch-target {{ is_null($game_id) ? 'btn-primary' : 'btn-outline-secondary' }}">
+                class="gm-category-pill btn btn-sm flex-shrink-0 touch-target {{ is_null($game_id) ? 'btn-primary' : 'btn-outline-secondary' }}">
                 {{ __('messages.all_games') }}
             </button>
             @foreach ($games as $game)
                 <button wire:click="selectGame({{ $game->id }})" wire:target="selectGame"
                     wire:loading.attr="disabled" wire:loading.class="opacity-75 cursor-wait"
-                    class="btn btn-sm flex-shrink-0 touch-target {{ $game_id === $game->id ? 'btn-primary' : 'btn-outline-secondary' }}">
+                    class="gm-category-pill btn btn-sm flex-shrink-0 touch-target {{ $game_id === $game->id ? 'btn-primary' : 'btn-outline-secondary' }}">
                     {{ $game->name }}
                 </button>
             @endforeach
@@ -71,7 +74,7 @@
 
         {{-- Price Range Filter Bar --}}
         <div id="marketplace-filter-panel" class="collapse d-lg-block">
-        <div class="card border-0 shadow-sm rounded-3 mb-4 bg-body">
+        <div class="card border-0 shadow-sm rounded-4 mb-4 bg-body">
             <div class="card-body py-3">
                 <div class="row g-2 align-items-center">
                     <div class="col-12 col-sm-6 col-md-4">
@@ -127,14 +130,13 @@
         {{-- Listings Grid --}}
         <div class="position-relative">
             <div wire:loading.flex wire:target="search,game_id,min_price,max_price,selectGame,resetFilters"
-                class="position-absolute top-0 start-0 w-100 h-100 align-items-center justify-content-center bg-body bg-opacity-75 rounded-3"
-                style="z-index: 2;">
+                class="gm-loading-overlay position-absolute top-0 start-0 w-100 h-100 align-items-center justify-content-center bg-body bg-opacity-75 rounded-3">
                 <span class="spinner-border text-primary" role="status" aria-label="{{ __('messages.loading') }}"></span>
             </div>
-            <div class="row g-2 g-sm-3">
+            <div class="row row-cols-2 row-cols-sm-2 row-cols-lg-4 g-2 g-sm-3 gm-market-grid">
             @forelse ($posts as $post)
-                <div class="col-12 col-sm-6 col-lg-3">
-                    <div class="card h-100 border-0 shadow-sm rounded-3 game-card position-relative bg-body">
+                <div class="col">
+                    <div class="card h-100 border-0 shadow-sm rounded-4 game-card position-relative bg-body">
                         @if ($post->is_featured)
                             <span class="badge bg-warning-subtle text-warning-emphasis position-absolute top-0 start-0 m-2 shadow-sm">
                                 <i class="bi bi-star-fill me-1"></i>{{ __('messages.featured') }}
@@ -146,9 +148,10 @@
                                 $post->images[0] ??
                                 'https://placehold.co/600x400?text=' . urlencode($post->game->name ?? 'Game');
                         @endphp
-                        <img src="{{ $thumbnail }}" class="card-img-top"
-                            style="height: clamp(150px, 46vw, 180px); object-fit: cover;"
-                            alt="{{ $post->title }}">
+                        <div class="ratio ratio-4x3 gm-card-img rounded-top-4">
+                            <img src="{{ $thumbnail }}" class="card-img-top object-fit-cover"
+                                alt="{{ $post->title }}">
+                        </div>
 
                         <div class="card-body d-flex flex-column">
                             <div class="d-flex justify-content-between align-items-center mb-1">
@@ -158,7 +161,7 @@
                                 @endif
                             </div>
 
-                            <h6 class="card-title fw-bold mb-2 text-truncate" title="{{ $post->title }}">
+                            <h6 class="card-title fw-bold mb-2" title="{{ $post->title }}">
                                 {{ $post->title }}
                             </h6>
 

@@ -1,0 +1,339 @@
+:root {
+    --gm-primary: #20c997;
+    --gm-primary-dark: #0d8f69;
+    --gm-card-radius: 1rem;
+}
+
+html,
+body,
+main {
+    overflow-x: hidden;
+}
+
+body {
+    font-family: "Plus Jakarta Sans", "Inter", system-ui, -apple-system, sans-serif;
+    text-rendering: optimizeLegibility;
+}
+
+.gm-navbar {
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+}
+
+.gm-navbar .navbar-brand {
+    letter-spacing: -.02em;
+}
+
+.gm-brand-mark {
+    height: 2.25rem;
+    width: auto;
+    max-width: 100%;
+}
+
+.gm-hero {
+    background:
+        radial-gradient(circle at 85% 15%, rgba(32, 201, 151, .28), transparent 32%),
+        linear-gradient(135deg, #0b1f35 0%, #153a4b 55%, #0d6b56 100%);
+}
+
+.gm-hero-logo {
+    height: 8rem;
+    width: auto;
+    max-width: 100%;
+}
+
+.gm-hero-copy {
+    max-width: 680px;
+}
+
+[data-bs-theme="light"] .gm-hero {
+    background:
+        radial-gradient(circle at 85% 15%, rgba(32, 201, 151, .24), transparent 32%),
+        linear-gradient(135deg, #08243d 0%, #155b66 55%, #0c8062 100%);
+}
+
+.gm-hero .form-control,
+.gm-hero .input-group-text {
+    min-height: 48px;
+}
+
+.gm-glass {
+    background: rgba(var(--bs-body-bg-rgb), .72);
+    border: 1px solid rgba(var(--bs-border-color-rgb), .45);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+}
+
+.gm-card,
+.game-card,
+.admin-kpi,
+.gm-list-card {
+    transition: transform .2s ease, box-shadow .2s ease, border-color .2s ease;
+}
+
+.gm-card:hover,
+.game-card:hover,
+.admin-kpi:hover,
+.gm-list-card:hover {
+    transform: translateY(-3px);
+}
+
+.gm-card,
+.game-card,
+.admin-kpi,
+.gm-list-card {
+    border-radius: var(--gm-card-radius) !important;
+}
+
+.gm-card:hover,
+.game-card:hover,
+.admin-kpi:hover {
+    box-shadow: 0 .75rem 1.75rem rgba(0, 0, 0, .12) !important;
+}
+
+.gm-card-img {
+    overflow: hidden;
+}
+
+.gm-card-img img,
+.gm-image-zoom {
+    transition: transform .35s ease;
+}
+
+.gm-card:hover .gm-card-img img,
+.gm-image-zoom:hover {
+    transform: scale(1.035);
+}
+
+.gm-category-scroll,
+.gm-thumbnail-scroll,
+.gm-tabs-scroll {
+    scrollbar-width: none;
+    -ms-overflow-style: none;
+}
+
+.gm-category-scroll::-webkit-scrollbar,
+.gm-thumbnail-scroll::-webkit-scrollbar,
+.gm-tabs-scroll::-webkit-scrollbar {
+    display: none;
+}
+
+.gm-category-pill {
+    border-radius: 999px !important;
+    white-space: nowrap;
+}
+
+.gm-form-control,
+.form-control,
+.form-select {
+    border-radius: .75rem;
+}
+
+.btn {
+    border-radius: .75rem;
+}
+
+.btn:focus-visible,
+.form-control:focus-visible,
+.form-select:focus-visible,
+.form-check-input:focus-visible,
+.nav-link:focus-visible {
+    box-shadow: 0 0 0 .25rem rgba(32, 201, 151, .25);
+}
+
+.gm-thumbnail {
+    width: 76px;
+    height: 76px;
+    object-fit: cover;
+    cursor: pointer;
+}
+
+.gm-spec-tile {
+    min-height: 82px;
+    border: 1px solid rgba(var(--bs-border-color-rgb), .55);
+}
+
+.gm-mobile-action {
+    z-index: 1040;
+    padding-bottom: max(.75rem, env(safe-area-inset-bottom));
+}
+
+.gm-loading-overlay {
+    z-index: 2;
+}
+
+.gm-description {
+    white-space: pre-line;
+}
+
+.gm-image-preview {
+    width: 75px;
+    height: 75px;
+    object-fit: cover;
+}
+
+.gm-image-remove {
+    width: 44px;
+    height: 44px;
+}
+
+.gm-table-thumb {
+    width: 48px;
+    height: 48px;
+    object-fit: cover;
+}
+
+.gm-qr-image {
+    max-width: 260px;
+}
+
+.gm-search-group {
+    max-width: 320px;
+}
+
+.gm-copy-box {
+    background: rgba(var(--bs-primary-rgb), .055);
+    border: 1px dashed rgba(var(--bs-primary-rgb), .45);
+}
+
+.gm-auth-shell {
+    width: 100%;
+    min-height: calc(100vh - 170px);
+}
+
+.gm-auth-shell > .row {
+    width: 100%;
+    margin-inline: 0;
+}
+
+.gm-auth-shell > .row > [class*="col-"] {
+    padding-inline: 0;
+}
+
+.gm-auth-card {
+    max-width: 480px;
+}
+
+.gm-google-btn {
+    background: var(--bs-body-bg);
+    color: var(--bs-body-color);
+}
+
+.gm-legal-card {
+    max-width: 850px;
+}
+
+.gm-legal-card p,
+.gm-legal-card li {
+    line-height: 1.75;
+}
+
+.gm-legal-card h5 {
+    margin-top: 1.75rem;
+}
+
+.gm-empty-state {
+    min-height: 240px;
+}
+
+.toast-stack {
+    z-index: 1090;
+    top: 72px !important;
+}
+
+@media (max-width: 575.98px) {
+    .container {
+        padding-inline: 12px;
+    }
+
+    .touch-target,
+    .btn,
+    .form-control,
+    .form-select,
+    .input-group-text {
+        min-height: 44px;
+    }
+
+    .form-control,
+    .form-select {
+        font-size: 16px;
+    }
+
+    .gm-navbar .navbar-brand {
+        font-size: 1rem;
+    }
+
+    .gm-auth-shell {
+        min-height: calc(100vh - 128px);
+        padding-block: 1.5rem !important;
+    }
+
+    .gm-hero {
+        padding-block: 1.5rem !important;
+    }
+
+    .gm-hero-logo {
+        height: 4.25rem !important;
+    }
+
+    .gm-hero h1 {
+        font-size: 1.45rem;
+    }
+
+    .gm-hero p {
+        font-size: .95rem;
+    }
+
+    .gm-market-grid {
+        --bs-gutter-x: .5rem;
+        --bs-gutter-y: .5rem;
+    }
+
+    .gm-market-grid .card-body {
+        padding: .75rem;
+    }
+
+    .gm-market-grid .card-title {
+        font-size: .9rem;
+        line-height: 1.25;
+        display: -webkit-box;
+        -webkit-line-clamp: 2;
+        -webkit-box-orient: vertical;
+        overflow: hidden;
+    }
+
+    .gm-market-grid .btn {
+        padding-inline: .5rem;
+        font-size: .78rem;
+    }
+
+    .gm-mobile-action {
+        min-height: 76px;
+    }
+
+    body.has-mobile-action-bar {
+        padding-bottom: 92px;
+    }
+
+    .toast-stack {
+        top: 64px !important;
+        left: 12px !important;
+        right: 12px !important;
+    }
+
+    .toast-stack .toast {
+        width: 100%;
+    }
+}
+
+@media (min-width: 576px) {
+    .w-sm-auto {
+        width: auto !important;
+    }
+}
+
+@media (min-width: 768px) {
+    .w-md-auto {
+        width: auto !important;
+    }
+}

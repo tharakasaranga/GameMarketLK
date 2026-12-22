@@ -10,47 +10,27 @@
             document.documentElement.setAttribute('data-bs-theme',
                 localStorage.getItem('theme') || 'dark');
         </script>
+        <link rel="preconnect" href="https://fonts.googleapis.com">
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
+            rel="stylesheet">
         <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
         <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css"
             rel="stylesheet">
-        <style>
-            html,
-            body,
-            main {
-                overflow-x: hidden;
-            }
-
-            @media (max-width: 575.98px) {
-                .container {
-                    padding-inline: 12px;
-                }
-
-                .form-control,
-                .form-select {
-                    font-size: 16px;
-                }
-
-                .touch-target {
-                    min-height: 44px;
-                    min-width: 44px;
-                }
-            }
-
-            @media (min-width: 576px) {
-                .w-sm-auto {
-                    width: auto !important;
-                }
-            }
-        </style>
+        <link href="{{ asset('css/app.css') }}" rel="stylesheet">
     </head>
     <body class="d-flex flex-column min-vh-100 bg-body overflow-x-hidden">
-        <nav class="navbar border-bottom bg-body-tertiary shadow-sm">
-            <div class="container justify-content-center">
+        <nav class="navbar border-bottom bg-body-tertiary shadow-sm gm-navbar">
+            <div class="container">
                 <a class="navbar-brand d-flex align-items-center gap-2 fw-bold"
                     href="{{ route('home') }}">
                     <x-application-logo style="height: 2.5rem; width: auto;" />
                     {{ __('messages.app_name') }}
                 </a>
+                <button type="button" id="theme-toggle-btn"
+                    class="btn btn-outline-secondary touch-target ms-auto" aria-label="Toggle color theme">
+                    <i class="bi bi-moon-stars-fill" id="theme-icon"></i>
+                </button>
             </div>
         </nav>
         @if (\App\Models\Setting::get('maintenance_mode', '0') === '1')
@@ -68,6 +48,26 @@
             </div>
         </footer>
         <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+        <script>
+            const themeToggleBtn = document.getElementById('theme-toggle-btn');
+            const themeIcon = document.getElementById('theme-icon');
+
+            function updateThemeIcon(theme) {
+                themeIcon.className = theme === 'dark'
+                    ? 'bi bi-sun-fill text-warning'
+                    : 'bi bi-moon-stars-fill';
+            }
+
+            updateThemeIcon(document.documentElement.getAttribute('data-bs-theme'));
+            themeToggleBtn.addEventListener('click', () => {
+                const next = document.documentElement.getAttribute('data-bs-theme') === 'dark'
+                    ? 'light'
+                    : 'dark';
+                document.documentElement.setAttribute('data-bs-theme', next);
+                localStorage.setItem('theme', next);
+                updateThemeIcon(next);
+            });
+        </script>
         <x-global-loading />
     </body>
 </html>

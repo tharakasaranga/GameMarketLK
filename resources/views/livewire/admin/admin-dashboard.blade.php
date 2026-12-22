@@ -115,7 +115,35 @@
             <div class="card-header bg-body-tertiary fw-bold">
                 Pending Top-up Requests
             </div>
-            <div class="table-responsive">
+            <div class="d-md-none p-3 d-grid gap-3">
+                @forelse ($pendingTx as $tx)
+                    <article class="gm-list-card card border border-secondary-subtle rounded-4">
+                        <div class="card-body">
+                            <div class="fw-bold">{{ $tx->user->name }}</div>
+                            <div class="small text-body-secondary mb-3">{{ $tx->user->email }}</div>
+                            <div class="d-flex justify-content-between mb-3">
+                                <span>Rs. {{ number_format($tx->amount_lkr) }}</span>
+                                <span class="fw-bold text-warning">+{{ $tx->credits_added }} credits</span>
+                            </div>
+                            <div class="d-flex flex-wrap gap-2">
+                                <button wire:click="approveTransaction({{ $tx->id }})" wire:target="approveTransaction"
+                                    wire:loading.attr="disabled" class="btn btn-success btn-sm touch-target">
+                                    <span wire:loading.remove wire:target="approveTransaction"><i class="bi bi-check-lg me-1"></i>Approve</span>
+                                    <span wire:loading wire:target="approveTransaction"><span class="spinner-border spinner-border-sm me-1"></span>Approve</span>
+                                </button>
+                                <button wire:click="rejectTransaction({{ $tx->id }})" wire:target="rejectTransaction"
+                                    wire:loading.attr="disabled" class="btn btn-outline-danger btn-sm touch-target">
+                                    <span wire:loading.remove wire:target="rejectTransaction"><i class="bi bi-x-lg me-1"></i>Reject</span>
+                                    <span wire:loading wire:target="rejectTransaction"><span class="spinner-border spinner-border-sm me-1"></span>Reject</span>
+                                </button>
+                            </div>
+                        </div>
+                    </article>
+                @empty
+                    <div class="text-center py-5 text-body-secondary">No pending credit requests.</div>
+                @endforelse
+            </div>
+            <div class="table-responsive d-none d-md-block">
                 <table class="table table-hover align-middle mb-0">
                     <thead class="bg-body-tertiary">
                         <tr>
@@ -186,7 +214,31 @@
             <div class="card-header bg-body-tertiary fw-bold">
                 All Posts (Reported First)
             </div>
-            <div class="table-responsive">
+            <div class="d-md-none p-3 d-grid gap-3">
+                @forelse ($posts as $post)
+                    <article class="gm-list-card card border border-secondary-subtle rounded-4">
+                        <div class="card-body">
+                            <h6 class="fw-bold mb-1">{{ $post->title }}</h6>
+                            <div class="small text-body-secondary mb-3">{{ $post->game->name }} · Rs. {{ number_format($post->price_lkr) }} · {{ $post->reports_count }} reports</div>
+                            <div class="d-flex flex-wrap gap-2">
+                                <button wire:click="approvePost({{ $post->id }})" wire:target="approvePost"
+                                    wire:loading.attr="disabled" class="btn btn-outline-success btn-sm touch-target">
+                                    <span wire:loading.remove wire:target="approvePost"><i class="bi bi-check-lg me-1"></i>Approve</span>
+                                    <span wire:loading wire:target="approvePost"><span class="spinner-border spinner-border-sm me-1"></span>Approve</span>
+                                </button>
+                                <button wire:click="removePost({{ $post->id }})" wire:target="removePost"
+                                    wire:loading.attr="disabled" class="btn btn-outline-danger btn-sm touch-target">
+                                    <span wire:loading.remove wire:target="removePost"><i class="bi bi-trash me-1"></i>Remove</span>
+                                    <span wire:loading wire:target="removePost"><span class="spinner-border spinner-border-sm me-1"></span>Remove</span>
+                                </button>
+                            </div>
+                        </div>
+                    </article>
+                @empty
+                    <div class="text-center py-5 text-body-secondary">No posts found.</div>
+                @endforelse
+            </div>
+            <div class="table-responsive d-none d-md-block">
                 <table class="table table-hover align-middle mb-0">
                     <thead class="bg-body-tertiary">
                         <tr>
@@ -298,7 +350,7 @@
             <div
                 class="card-header bg-body-tertiary d-flex flex-column flex-sm-row justify-content-between align-items-sm-center gap-2">
                 <span class="fw-bold">Users List</span>
-                <div class="input-group input-group-sm w-100" style="max-width: 320px;">
+                <div class="gm-search-group input-group input-group-sm w-100">
                     <input type="text" wire:model.live.debounce.300ms="userSearch" class="form-control"
                         placeholder="Search email / WhatsApp...">
                     @if ($userSearch !== '')
@@ -321,7 +373,31 @@
                     </button>
                 </div>
             @endif
-            <div class="table-responsive">
+            <div class="d-md-none p-3 d-grid gap-3">
+                @foreach ($users as $user)
+                    <article class="gm-list-card card border border-secondary-subtle rounded-4">
+                        <div class="card-body">
+                            <div class="fw-bold">{{ $user->name }}</div>
+                            <div class="small text-body-secondary mb-3">{{ $user->email }} · {{ $user->credits }} credits</div>
+                            <div class="d-flex flex-wrap gap-2">
+                                <button wire:click="selectUserForTopup({{ $user->id }})"
+                                    wire:target="selectUserForTopup" wire:loading.attr="disabled"
+                                    class="btn btn-outline-primary btn-sm touch-target">
+                                    <span wire:loading.remove wire:target="selectUserForTopup"><i class="bi bi-plus-lg me-1"></i>Credits</span>
+                                    <span wire:loading wire:target="selectUserForTopup"><span class="spinner-border spinner-border-sm me-1"></span>Credits</span>
+                                </button>
+                                <button wire:click="toggleBan({{ $user->id }})" wire:target="toggleBan"
+                                    wire:loading.attr="disabled"
+                                    class="btn btn-sm touch-target {{ $user->is_banned ? 'btn-outline-success' : 'btn-outline-danger' }}">
+                                    <span wire:loading.remove wire:target="toggleBan"><i class="bi bi-{{ $user->is_banned ? 'unlock' : 'ban' }} me-1"></i>{{ $user->is_banned ? 'Unban' : 'Ban' }}</span>
+                                    <span wire:loading wire:target="toggleBan"><span class="spinner-border spinner-border-sm me-1"></span>{{ $user->is_banned ? 'Unban' : 'Ban' }}</span>
+                                </button>
+                            </div>
+                        </div>
+                    </article>
+                @endforeach
+            </div>
+            <div class="table-responsive d-none d-md-block">
                 <table class="table table-hover align-middle mb-0">
                     <thead class="bg-body-tertiary">
                         <tr>

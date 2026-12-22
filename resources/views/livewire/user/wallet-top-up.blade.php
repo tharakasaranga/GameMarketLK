@@ -27,8 +27,7 @@
                         @foreach ($packages as $key => $pack)
                             <div class="col-12 col-sm-6">
                                 <div wire:click="selectPack('{{ $key }}')"
-                                    class="card h-100 cursor-pointer border-2 rounded-3 {{ $selectedPack === $key ? 'border-primary bg-primary-subtle' : 'border-secondary-subtle bg-body' }}"
-                                    style="cursor: pointer;">
+                                    class="card h-100 cursor-pointer border-2 rounded-3 {{ $selectedPack === $key ? 'border-primary bg-primary-subtle' : 'border-secondary-subtle bg-body' }}">
                                     <div class="card-body text-center">
                                         <h6 class="fw-bold mb-1">{{ $pack['name'] }}</h6>
                                         <div class="fs-3 fw-bold text-primary">Rs. {{ $pack['price'] }}</div>
@@ -65,7 +64,7 @@
                             <span class="fw-semibold">K.A.Tharaka Saranga</span>
                         </li>
                         <li
-                            class="list-group-item d-flex flex-column flex-sm-row justify-content-between align-items-sm-center gap-2 px-0">
+                            class="gm-copy-box list-group-item d-flex flex-column flex-sm-row justify-content-between align-items-sm-center gap-2 px-3 py-3 rounded-3">
                             <span class="text-body-secondary">Account Number</span>
                             <div class="d-flex flex-column flex-sm-row align-items-stretch align-items-sm-center gap-2">
                                 <span class="fw-bold fs-5 text-primary" id="bank-acc-no">079200277681766</span>
@@ -123,7 +122,7 @@
                 <div class="card-body p-4">
                     <img src="{{ asset('images/lankaQr.jpeg') }}"
                         onerror="this.src='https://placehold.co/280x280?text=Add+Your+LankaQR+Here'" alt="LankaQR"
-                        class="img-fluid rounded border mb-3" style="max-width: 260px;">
+                        class="gm-qr-image img-fluid rounded border mb-3">
                     <p class="small text-body-secondary mb-0">
                         Use any Sri Lankan banking app (BOC, Sampath, Commercial, HNB, FriMi, Genie, etc.) to scan and
                         pay <strong>Rs. {{ $activePack['price'] }}</strong>.
@@ -185,12 +184,20 @@
 
             try {
                 await navigator.clipboard.writeText(accNo);
+                button.innerHTML = '<i class="bi bi-check-lg me-1"></i>Copied!';
+                button.classList.remove('btn-outline-primary');
+                button.classList.add('btn-success');
                 showToast('success', 'Account number copied: ' + accNo);
+                setTimeout(() => {
+                    button.innerHTML = originalHtml;
+                    button.classList.remove('btn-success');
+                    button.classList.add('btn-outline-primary');
+                }, 1800);
             } catch (error) {
                 showToast('error', 'Unable to copy account number: ' + error.message);
+                button.innerHTML = originalHtml;
             } finally {
                 button.disabled = false;
-                button.innerHTML = originalHtml;
             }
         }
     </script>

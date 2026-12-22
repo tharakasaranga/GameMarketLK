@@ -1,14 +1,14 @@
-<div class="container py-4 py-sm-5 px-3">
-    <div class="row justify-content-center">
+<div class="gm-auth-shell container py-4 py-sm-5 px-3 d-flex align-items-center justify-content-center">
+    <div class="row justify-content-center g-0">
         <div class="col-12 col-sm-10 col-md-6 col-lg-5">
-            <div class="card shadow-sm border-0 rounded-3 bg-body">
+            <div class="gm-auth-card card shadow-lg border border-secondary-subtle rounded-4 bg-body mx-auto w-100">
                 <div class="card-body p-3 p-sm-4">
                     <x-application-logo class="d-block mx-auto mb-3"
                         style="height: 5rem; width: auto; max-width: 100%;" />
                     <h4 class="fw-bold text-center mb-3">Login</h4>
 
                     <button type="button" id="google-login-btn"
-                        class="btn btn-outline-secondary w-100 mb-3 d-flex align-items-center justify-content-center gap-2 touch-target">
+                        class="gm-google-btn btn btn-outline-secondary w-100 mb-3 d-flex align-items-center justify-content-center gap-2 touch-target">
                         <img src="https://www.gstatic.com/firebasejs/ui/2.0.0/images/auth/google.svg" width="18"
                             alt="Google">
                         Continue with Google

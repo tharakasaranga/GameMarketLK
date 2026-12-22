@@ -1,6 +1,6 @@
 <x-layouts.app title="Disclaimer - LK Game Market">
-    <div class="container py-5" style="max-width: 850px;">
-        <div class="card border-0 shadow-sm rounded-3 bg-body">
+    <div class="container py-5">
+        <div class="gm-legal-card card border-0 shadow-lg rounded-4 bg-body mx-auto">
             <div class="card-body p-4 p-md-5">
                 <h2 class="fw-bold mb-3"><i class="bi bi-shield-exclamation text-warning me-2"></i>Disclaimer & Notice
                 </h2>

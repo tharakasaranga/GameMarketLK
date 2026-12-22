@@ -119,14 +119,12 @@
                                 <div class="d-flex flex-wrap gap-2 mt-2">
                                     @foreach ($existingImages as $index => $imgUrl)
                                         <div class="position-relative">
-                                            <img src="{{ $imgUrl }}" class="rounded border"
-                                                style="width: 75px; height: 75px; object-fit: cover;">
+                                            <img src="{{ $imgUrl }}" class="gm-image-preview rounded border">
                                             <button type="button"
                                                 wire:click="removeExistingImage({{ $index }})"
                                                 wire:target="removeExistingImage" wire:loading.attr="disabled"
                                                 wire:loading.class="opacity-75 cursor-wait"
-                                                class="btn btn-danger btn-sm position-absolute top-0 end-0 p-0"
-                                                style="width: 44px; height: 44px;">×</button>
+                                                class="gm-image-remove btn btn-danger btn-sm position-absolute top-0 end-0 p-0">×</button>
                                         </div>
                                     @endforeach
                                 </div>
@@ -217,9 +215,57 @@
         </div>
     @endif
 
-    {{-- User Posts Table --}}
+    {{-- User Posts --}}
     <div class="card border-0 shadow-sm rounded-3 overflow-hidden bg-body">
-        <div class="table-responsive">
+        <div class="d-md-none p-3 d-grid gap-3">
+            @forelse ($posts as $post)
+                <article class="gm-list-card card border border-secondary-subtle rounded-4 bg-body">
+                    <div class="card-body">
+                        <div class="d-flex gap-3 mb-3">
+                            <img src="{{ $post->images[0] ?? 'https://placehold.co/80x80?text=Game' }}"
+                                class="rounded-3 object-fit-cover" width="72" height="72" alt="">
+                            <div class="min-w-0">
+                                <h6 class="fw-bold mb-1 text-truncate">{{ $post->title }}</h6>
+                                <div class="small text-body-secondary">{{ $post->game->name }}</div>
+                                <div class="fw-bold text-success">Rs. {{ number_format($post->price_lkr) }}</div>
+                                <span class="badge bg-{{ $post->status->color() }}">{{ $post->status->toString() }}</span>
+                            </div>
+                        </div>
+                        <div class="d-flex flex-wrap gap-2">
+                            <button wire:click="editPost({{ $post->id }})" wire:target="editPost"
+                                wire:loading.attr="disabled" class="btn btn-outline-primary btn-sm touch-target">
+                                <span wire:loading.remove wire:target="editPost"><i class="bi bi-pencil me-1"></i>Edit</span>
+                                <span wire:loading wire:target="editPost"><span class="spinner-border spinner-border-sm me-1"></span>Edit</span>
+                            </button>
+                            @if (!$post->is_featured)
+                                <button wire:click="boostPost({{ $post->id }})" wire:target="boostPost"
+                                    wire:loading.attr="disabled" wire:confirm="Boost this post for 7 days? This uses 2 credits."
+                                    class="btn btn-outline-warning btn-sm touch-target">
+                                    <span wire:loading.remove wire:target="boostPost"><i class="bi bi-lightning-charge me-1"></i>Boost</span>
+                                    <span wire:loading wire:target="boostPost"><span class="spinner-border spinner-border-sm me-1"></span>Boost</span>
+                                </button>
+                            @endif
+                            @if ($post->status->value === \App\Enums\PostStatusEnum::ACTIVE->value)
+                                <button wire:click="markAsSold({{ $post->id }})" wire:target="markAsSold"
+                                    wire:loading.attr="disabled" class="btn btn-outline-info btn-sm touch-target">
+                                    <span wire:loading.remove wire:target="markAsSold"><i class="bi bi-check2-circle me-1"></i>Sold</span>
+                                    <span wire:loading wire:target="markAsSold"><span class="spinner-border spinner-border-sm me-1"></span>Sold</span>
+                                </button>
+                            @endif
+                            <button wire:click="deletePost({{ $post->id }})" wire:target="deletePost"
+                                wire:loading.attr="disabled" wire:confirm="Are you sure you want to delete this post?"
+                                class="btn btn-outline-danger btn-sm touch-target">
+                                <span wire:loading.remove wire:target="deletePost"><i class="bi bi-trash me-1"></i>Delete</span>
+                                <span wire:loading wire:target="deletePost"><span class="spinner-border spinner-border-sm me-1"></span>Delete</span>
+                            </button>
+                        </div>
+                    </div>
+                </article>
+            @empty
+                <div class="text-center py-5 text-body-secondary">You haven't posted any game accounts yet.</div>
+            @endforelse
+        </div>
+        <div class="table-responsive d-none d-md-block">
             <table class="table table-hover align-middle mb-0">
                 <thead class="bg-body-tertiary">
                     <tr>
@@ -236,7 +282,7 @@
                             <td>
                                 <div class="d-flex align-items-center gap-2">
                                     <img src="{{ $post->images[0] ?? 'https://placehold.co/80x80?text=Game' }}"
-                                        class="rounded" style="width: 48px; height: 48px; object-fit: cover;">
+                                        class="gm-table-thumb rounded">
                                     <div>
                                         <div class="fw-semibold">{{ $post->title }}</div>
                                         <small class="text-body-secondary">{{ $post->game_attribute_value }}</small>
@@ -261,7 +307,7 @@
                                         wire:loading.attr="disabled" wire:loading.class="opacity-75 cursor-wait"
                                         class="btn btn-outline-primary touch-target" title="Edit">
                                         <span wire:loading.remove wire:target="editPost"><i
-                                                class="bi bi-pencil"></i></span>
+                                                class="bi bi-pencil me-1"></i>Edit</span>
                                         <span wire:loading wire:target="editPost"><span
                                                 class="spinner-border spinner-border-sm"></span></span>
                                     </button>
@@ -271,7 +317,7 @@
                                             wire:confirm="Boost this post for 7 days? This uses 2 credits."
                                             class="btn btn-outline-warning touch-target" title="Boost for 7 days">
                                             <span wire:loading.remove wire:target="boostPost"><i
-                                                    class="bi bi-lightning-charge"></i></span>
+                                                    class="bi bi-lightning-charge me-1"></i>Boost</span>
                                             <span wire:loading wire:target="boostPost"><span
                                                     class="spinner-border spinner-border-sm"></span></span>
                                         </button>
@@ -281,7 +327,7 @@
                                             wire:loading.attr="disabled" wire:loading.class="opacity-75 cursor-wait"
                                             class="btn btn-outline-info touch-target" title="Mark as Sold">
                                             <span wire:loading.remove wire:target="markAsSold"><i
-                                                    class="bi bi-check2-circle"></i></span>
+                                                    class="bi bi-check2-circle me-1"></i>Sold</span>
                                             <span wire:loading wire:target="markAsSold"><span
                                                     class="spinner-border spinner-border-sm"></span></span>
                                         </button>
@@ -291,7 +337,7 @@
                                         wire:confirm="Are you sure you want to delete this post?"
                                         class="btn btn-outline-danger touch-target" title="Delete">
                                         <span wire:loading.remove wire:target="deletePost"><i
-                                                class="bi bi-trash"></i></span>
+                                                class="bi bi-trash me-1"></i>Delete</span>
                                         <span wire:loading wire:target="deletePost"><span
                                                 class="spinner-border spinner-border-sm"></span></span>
                                     </button>
