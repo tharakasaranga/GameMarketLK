@@ -6,6 +6,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="csrf-token" content="{{ csrf_token() }}">
     <title>{{ $title ?? __('messages.app_name') }}</title>
+    <meta name="google-site-verification" content="3bamYwePP6qA5LFvKgZJuhX3A3RoIKlMTsKJDA4tHcA" />
     <link rel="icon" type="image/png" href="{{ asset('images/logo.png') }}">
     <script>
         (function() {
@@ -54,9 +55,8 @@
                 </button>
                 @include('layouts.partials.navigation')
             </div>
-            <button class="navbar-toggler d-lg-none ms-auto touch-target" type="button"
-                data-bs-toggle="offcanvas" data-bs-target="#mobileNav" aria-controls="mobileNav"
-                aria-label="Open navigation">
+            <button class="navbar-toggler d-lg-none ms-auto touch-target" type="button" data-bs-toggle="offcanvas"
+                data-bs-target="#mobileNav" aria-controls="mobileNav" aria-label="Open navigation">
                 <span class="navbar-toggler-icon"></span>
             </button>
         </div>
@@ -71,8 +71,8 @@
             @include('layouts.partials.navigation')
             <div class="border-top pt-3 d-flex flex-wrap gap-2">
                 <div class="dropdown">
-                    <button class="btn btn-outline-secondary touch-target dropdown-toggle"
-                        data-bs-toggle="dropdown" aria-label="Change language">
+                    <button class="btn btn-outline-secondary touch-target dropdown-toggle" data-bs-toggle="dropdown"
+                        aria-label="Change language">
                         <i class="bi bi-translate me-1"></i>{{ strtoupper(app()->getLocale()) }}
                     </button>
                     <ul class="dropdown-menu">
@@ -121,8 +121,8 @@
         </div>
     </footer>
 
-    <div class="toast-container position-fixed top-0 end-0 p-3 toast-stack" aria-live="polite"
-        aria-atomic="true" id="toast-stack"></div>
+    <div class="toast-container position-fixed top-0 end-0 p-3 toast-stack" aria-live="polite" aria-atomic="true"
+        id="toast-stack"></div>
 
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
     @livewireScripts
@@ -189,9 +189,9 @@
     <script>
         function updateThemeIcon(theme) {
             document.querySelectorAll('[data-theme-icon]').forEach((icon) => {
-                icon.className = theme === 'dark'
-                    ? 'bi bi-sun-fill text-warning'
-                    : 'bi bi-moon-stars-fill';
+                icon.className = theme === 'dark' ?
+                    'bi bi-sun-fill text-warning' :
+                    'bi bi-moon-stars-fill';
             });
         }
 
@@ -199,11 +199,11 @@
 
         document.querySelectorAll('[data-theme-toggle]').forEach((button) => {
             button.addEventListener('click', () => {
-            const current = document.documentElement.getAttribute('data-bs-theme');
-            const next = current === 'dark' ? 'light' : 'dark';
-            document.documentElement.setAttribute('data-bs-theme', next);
-            localStorage.setItem('theme', next);
-            updateThemeIcon(next);
+                const current = document.documentElement.getAttribute('data-bs-theme');
+                const next = current === 'dark' ? 'light' : 'dark';
+                document.documentElement.setAttribute('data-bs-theme', next);
+                localStorage.setItem('theme', next);
+                updateThemeIcon(next);
             });
         });
     </script>
