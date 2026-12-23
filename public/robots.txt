@@ -1,2 +1,9 @@
 User-agent: *
-Disallow:
+Allow: /
+Disallow: /admin
+Disallow: /my-posts
+Disallow: /wallet
+Disallow: /login
+Disallow: /register
+
+Sitemap: https://lkgamemarket.kozow.com/sitemap.xml

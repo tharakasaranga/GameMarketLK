@@ -1,5 +1,6 @@
 <?php
 
+use App\Enums\PostStatusEnum;
 use App\Http\Controllers\Auth\FirebaseAuthController;
 use App\Livewire\Admin\AdminDashboard;
 use App\Livewire\Auth\Login;
@@ -8,16 +9,13 @@ use App\Livewire\MarketplaceBrowser;
 use App\Livewire\PostDetail;
 use App\Livewire\User\MyPosts;
 use App\Livewire\User\WalletTopUp;
-use Illuminate\Support\Facades\Route;
-use Illuminate\Support\Facades\Session;
-use App\Enums\PostStatusEnum;
 use App\Models\AccountPost;
 use Illuminate\Support\Facades\Response;
+use Illuminate\Support\Facades\Route;
+use Illuminate\Support\Facades\Session;
 
-
-Route::get('/', function () {
-    return view('welcome');
-})->name('home');
+Route::get('/', MarketplaceBrowser::class)->name('home');
+Route::get('/posts/{post}', PostDetail::class)->name('posts.show');
 
 Route::middleware('guest')->group(function () {
     Route::get('/login', Login::class)->name('login');
@@ -37,22 +35,16 @@ Route::get('/lang/{locale}', function (string $locale) {
     return redirect()->back();
 })->name('lang.switch');
 
-
-Route::get('/', MarketplaceBrowser::class)->name('home');
-
 Route::middleware('auth')->group(function () {
     Route::get('/my-posts', MyPosts::class)->name('user.posts');
     Route::get('/wallet', WalletTopUp::class)->name('user.wallet');
     Route::get('/admin', AdminDashboard::class)->name('admin.dashboard');
-    Route::get('/posts/{post}', PostDetail::class)->name('posts.show');
 });
-
 
 Route::view('/terms', 'pages.terms')->name('pages.terms');
 Route::view('/privacy', 'pages.privacy')->name('pages.privacy');
 Route::view('/disclaimer', 'pages.disclaimer')->name('pages.disclaimer');
 Route::view('/contact', 'pages.contact')->name('pages.contact');
-
 
 Route::get('/sitemap.xml', function () {
     $posts = AccountPost::where('status', PostStatusEnum::ACTIVE->value)
