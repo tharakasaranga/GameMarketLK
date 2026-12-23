@@ -91,3 +91,16 @@ Route::get('/sitemap.xml', function () {
 
     return Response::make($xml, 200, ['Content-Type' => 'application/xml']);
 });
+
+Route::get('/robots.txt', function () {
+    $content = "User-agent: *\n"
+        . "Allow: /\n"
+        . "Disallow: /admin\n"
+        . "Disallow: /my-posts\n"
+        . "Disallow: /wallet\n"
+        . "Disallow: /login\n"
+        . "Disallow: /register\n\n"
+        . "Sitemap: https://lkgamemarket.kozow.com/sitemap.xml\n";
+
+    return Response::make($content, 200, ['Content-Type' => 'text/plain']);
+});
