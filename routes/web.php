@@ -10,6 +10,9 @@ use App\Livewire\User\MyPosts;
 use App\Livewire\User\WalletTopUp;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Facades\Session;
+use App\Enums\PostStatusEnum;
+use App\Models\AccountPost;
+use Illuminate\Support\Facades\Response;
 
 
 Route::get('/', function () {
@@ -49,3 +52,42 @@ Route::view('/terms', 'pages.terms')->name('pages.terms');
 Route::view('/privacy', 'pages.privacy')->name('pages.privacy');
 Route::view('/disclaimer', 'pages.disclaimer')->name('pages.disclaimer');
 Route::view('/contact', 'pages.contact')->name('pages.contact');
+
+
+Route::get('/sitemap.xml', function () {
+    $posts = AccountPost::where('status', PostStatusEnum::ACTIVE->value)
+        ->latest('updated_at')
+        ->get(['id', 'updated_at']);
+
+    $xml = '<?xml version="1.0" encoding="UTF-8"?>';
+    $xml .= '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">';
+
+    $staticPages = [
+        ['url' => url('/'), 'priority' => '1.0', 'changefreq' => 'daily'],
+        ['url' => url('/terms'), 'priority' => '0.3', 'changefreq' => 'yearly'],
+        ['url' => url('/privacy'), 'priority' => '0.3', 'changefreq' => 'yearly'],
+        ['url' => url('/disclaimer'), 'priority' => '0.3', 'changefreq' => 'yearly'],
+        ['url' => url('/contact'), 'priority' => '0.5', 'changefreq' => 'monthly'],
+    ];
+
+    foreach ($staticPages as $page) {
+        $xml .= '<url>';
+        $xml .= '<loc>' . htmlspecialchars($page['url']) . '</loc>';
+        $xml .= '<changefreq>' . $page['changefreq'] . '</changefreq>';
+        $xml .= '<priority>' . $page['priority'] . '</priority>';
+        $xml .= '</url>';
+    }
+
+    foreach ($posts as $post) {
+        $xml .= '<url>';
+        $xml .= '<loc>' . htmlspecialchars(url('/posts/' . $post->id)) . '</loc>';
+        $xml .= '<lastmod>' . $post->updated_at->toAtomString() . '</lastmod>';
+        $xml .= '<changefreq>weekly</changefreq>';
+        $xml .= '<priority>0.8</priority>';
+        $xml .= '</url>';
+    }
+
+    $xml .= '</urlset>';
+
+    return Response::make($xml, 200, ['Content-Type' => 'application/xml']);
+});
